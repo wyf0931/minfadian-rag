@@ -1,0 +1,7 @@
+/* 移动端可读性：长条文换行、引用卡片不横向溢出 */
+#root, body { max-width: 100%; overflow-x: hidden; }
+.cl-message, .cl-message-content, .step, .cl-step { word-break: break-word; overflow-wrap: anywhere; }
+pre, code { white-space: pre-wrap; word-break: break-word; }
+@media (max-width: 420px) {
+  .cl-message { font-size: 15px; }
+}

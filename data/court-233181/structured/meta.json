@@ -1,0 +1,54 @@
+{
+  "dataset": "minfadian-structured-rag",
+  "law": "中华人民共和国民法典",
+  "source_url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+  "source_site": "中华人民共和国最高人民法院",
+  "publisher_source": "新华网",
+  "published_at": "2020-06-01 22:20:13",
+  "collected_at": "2026-12-24T15:55:22Z",
+  "frontmatter_char_count": "106992",
+  "toc_stripped": {
+    "lines": 140,
+    "chars": 1629
+  },
+  "version": {
+    "promulgated_at": "2020-05-28",
+    "promulgated_by": "第十三届全国人民代表大会第三次会议",
+    "effective_from": "2021-01-01",
+    "version_basis": "颁布原文（court.gov.cn 转载新华网文本）",
+    "currency_verified": false,
+    "currency_note": "本数据集为颁布原文，未与现行有效版本逐条比对；若存在修正案，个别条文可能已变更。用于法律建议场景前必须完成效力核验。",
+    "verification_action": "在 https://flk.npc.gov.cn 检索《中华人民共和国民法典》，比对条数(1260)与关键条(第510条/第1260条)文本；通过后将 currency_verified 置 true 并记录比对时间与来源哈希。",
+    "assumption_tag": "[Assumption] 效力状态未经权威源核验"
+  },
+  "structure": {
+    "part_count": 7,
+    "fuzhe_present": true,
+    "fenbian_count": 8,
+    "chapter_count": 84,
+    "section_count": 37,
+    "article_count": 1260,
+    "multi_kuan_articles": 396,
+    "max_kuan": 5,
+    "max_article_chars": 392,
+    "median_article_chars": 63
+  },
+  "checks": {
+    "missing_articles": [],
+    "duplicate_articles": [],
+    "unparsed_paragraphs": 0,
+    "ref_records": 69,
+    "ref_edges": 65,
+    "unresolved_refs": 0,
+    "article_text_chars": 96726,
+    "articles_split_into_kuan_chunks": 396
+  },
+  "outputs": {
+    "articles.jsonl": 1260,
+    "chunks_article.jsonl": 1260,
+    "chunks_kuan.jsonl": 888,
+    "refs.jsonl": 65
+  },
+  "chunking_rule": "primary=条（1条1块）；secondary=款（仅多款条拆分）。二者择一入索引，勿混用以免重复召回。",
+  "unparsed_samples": []
+}

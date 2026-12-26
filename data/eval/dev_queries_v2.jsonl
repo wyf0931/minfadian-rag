@@ -1,0 +1,36 @@
+{"id": "gq-v2-001", "query": "快不行了，想让孩子姥姥以后管孩子，遗嘱里能写吗", "expected_article_nos": [29], "type": "colloquial", "source_article_no": 29, "notes": "第29条：被监护人的父母担任监护人的，可以通过遗嘱指定监护人。口语化改写，保留『遗嘱』一词但不含『指定监护人』。"}
+{"id": "gq-v2-002", "query": "孩子自己名下的钱，当爹妈的能随便拿去用吗", "expected_article_nos": [35], "type": "colloquial", "source_article_no": 35, "notes": "第35条：监护人除为维护被监护人利益外，不得处分被监护人的财产。全口语，『处分』『监护』均不出现。"}
+{"id": "gq-v2-003", "query": "监护人被撤了以后，好好表现还能再管孩子吗", "expected_article_nos": [38], "type": "colloquial", "source_article_no": 38, "notes": "第38条：确有悔改表现的可以视情况恢复监护人资格。"}
+{"id": "gq-v2-004", "query": "人失踪好几年了，他名下的房子谁管", "expected_article_nos": [42], "type": "colloquial", "source_article_no": 42, "notes": "第42条：失踪人的财产由配偶、成年子女、父母等代管。『失踪』为条文原词，其余口语。"}
+{"id": "gq-v2-005", "query": "办一个协会要不要写章程、设理事会", "expected_article_nos": [91], "type": "colloquial", "source_article_no": 91, "notes": "第91条：社会团体法人应当制定法人章程、设理事会等执行机构。"}
+{"id": "gq-v2-006", "query": "国家因修路把房子征收了，给不给补偿", "expected_article_nos": [117], "type": "colloquial", "source_article_no": 117, "notes": "第117条：为了公共利益征收、征用应给予公平合理补偿。"}
+{"id": "gq-v2-007", "query": "小时候被侵害，长大以后还能不能告", "expected_article_nos": [191], "type": "colloquial", "source_article_no": 191, "notes": "第191条：未成年人遭受性侵害的损害赔偿请求权诉讼时效自年满十八周岁起算。"}
+{"id": "gq-v2-008", "query": "算日子是从当天开始算还是第二天", "expected_article_nos": [201], "type": "colloquial", "source_article_no": 201, "notes": "第201条：按年月日计算期间的，开始当日不计入，自下一日开始计算。"}
+{"id": "gq-v2-009", "query": "买了还没过户的房子，怕卖家反悔，能先去登记处挂个号吗", "expected_article_nos": [221], "type": "colloquial", "source_article_no": 221, "notes": "第221条：预告登记。『登记』为条文原词，『过户』『卖家』为口语。"}
+{"id": "gq-v2-010", "query": "地下挖出来的文物归国家还是归个人", "expected_article_nos": [253], "type": "colloquial", "source_article_no": 253, "notes": "第253条：法律规定属于国家所有的文物属于国家所有。"}
+{"id": "gq-v2-011", "query": "社会团体自己的房子和存款受不受保护", "expected_article_nos": [270], "type": "colloquial", "source_article_no": 270, "notes": "第270条：社会团体法人、捐助法人依法所有的不动产和动产受法律保护。"}
+{"id": "gq-v2-012", "query": "承包期内村里能把地收回去吗", "expected_article_nos": [337], "type": "colloquial", "source_article_no": 337, "notes": "第337条：承包期内发包人不得收回承包地。"}
+{"id": "gq-v2-013", "query": "债务人故意把财产送人，债主能把这笔赠送取消吗", "expected_article_nos": [542], "type": "colloquial", "source_article_no": 542, "notes": "第542条：影响债权实现的行为被撤销的，自始没有法律约束力。"}
+{"id": "gq-v2-014", "query": "约好交货时间，卖家能自己挑日子送吗", "expected_article_nos": [601], "type": "colloquial", "source_article_no": 601, "notes": "第601条：约定交付期限的，出卖人可以在该交付期限内的任何时间交付。"}
+{"id": "gq-v2-015", "query": "送人的东西送出去还能反悔要回来吗", "expected_article_nos": [658], "type": "colloquial", "source_article_no": 658, "notes": "第658条：赠与人在赠与财产的权利转移之前可以撤销赠与。全口语，不含『赠与』。"}
+{"id": "gq-v2-016", "query": "给人做担保，合同里一般要写清楚哪些事", "expected_article_nos": [684], "type": "colloquial", "source_article_no": 684, "notes": "第684条：保证合同的内容一般包括被保证的主债权种类、数额、期限、方式、范围等。"}
+{"id": "gq-v2-017", "query": "做担保的人能让欠钱的再找个反担保吗", "expected_article_nos": [689], "type": "colloquial", "source_article_no": 689, "notes": "第689条：保证人可以要求债务人提供反担保。"}
+{"id": "gq-v2-018", "query": "租的房子漏水了，房东不修，我自己修的钱谁出", "expected_article_nos": [713], "type": "colloquial", "source_article_no": 713, "notes": "第713条：出租人不履行维修义务的，承租人可以自行维修，费用由出租人负担。"}
+{"id": "gq-v2-019", "query": "租来的设备突然烧坏了，租赁公司要补偿吗", "expected_article_nos": [756], "type": "colloquial", "source_article_no": 756, "notes": "第756条：融资租赁物意外毁损灭失致合同解除的，出租人可以请求承租人按折旧补偿。"}
+{"id": "gq-v2-020", "query": "应收账款是假的，保理公司能不能找欠款人要钱", "expected_article_nos": [763], "type": "colloquial", "source_article_no": 763, "notes": "第763条：虚构应收账款，债务人不得以应收账款不存在对抗保理人（保理人明知除外）。"}
+{"id": "gq-v2-021", "query": "我提供的材料被加工方私自换了怎么办", "expected_article_nos": [775], "type": "colloquial", "source_article_no": 775, "notes": "第775条：承揽人不得擅自更换定作人提供的材料。『材料』为原词，其余口语。"}
+{"id": "gq-v2-022", "query": "寄存的东西被保管人转给别人保管，坏了谁负责", "expected_article_nos": [894], "type": "colloquial", "source_article_no": 894, "notes": "第894条：保管人不得将保管物转交第三人保管，造成损失应赔偿。"}
+{"id": "gq-v2-023", "query": "小区的服务不行，是不是可以不交管理费", "expected_article_nos": [944], "type": "colloquial", "source_article_no": 944, "notes": "第944条：业主应按约定支付物业费；物业服务人已按约定提供服务，业主不得以未接受服务为由拒付。『小区』『管理费』为口语。"}
+{"id": "gq-v2-024", "query": "既有遗嘱又有法定继承，欠的税款和债谁来还", "expected_article_nos": [1163], "type": "colloquial", "source_article_no": 1163, "notes": "第1163条：既有法定继承又有遗嘱继承、遗赠的，由法定继承人清偿税款和债务。"}
+{"id": "gq-v2-025", "query": "法律说可以不赔或者少赔的，就照那条办吗", "expected_article_nos": [1178], "type": "colloquial", "source_article_no": 1178, "notes": "第1178条：本法和其他法律对不承担责任或者减轻责任的情形另有规定的，依照其规定。"}
+{"id": "gq-v2-026", "query": "挂靠别人的公司跑运输，撞了人谁赔", "expected_article_nos": [1211], "type": "colloquial", "source_article_no": 1211, "notes": "第1211条：挂靠经营机动车发生交通事故的，挂靠人和被挂靠人承担连带责任。"}
+{"id": "gq-v2-027", "query": "在动物园被动物抓伤，园方要不要赔", "expected_article_nos": [1248], "type": "colloquial", "source_article_no": 1248, "notes": "第1248条：动物园的动物造成他人损害的，动物园承担侵权责任（能证明尽到管理职责的除外）。"}
+{"id": "gq-v2-028", "query": "楼塌了砸到人，盖楼的和施工的都要赔吗", "expected_article_nos": [1252], "type": "colloquial", "source_article_no": 1252, "notes": "第1252条：建筑物倒塌造成他人损害的，建设单位与施工单位承担连带责任。"}
+{"id": "gq-v2-029", "query": "有人在马路上堆东西害我摔伤，谁负责", "expected_article_nos": [1256], "type": "colloquial", "source_article_no": 1256, "notes": "第1256条：公共道路上堆放、倾倒、遗撒妨碍通行的物品造成损害的，由行为人承担侵权责任。"}
+{"id": "gq-v2-030", "query": "法律里说的以上包不包括本数", "expected_article_nos": [1259], "type": "colloquial", "source_article_no": 1259, "notes": "第1259条：民法所称『以上』『以下』『以内』『届满』包括本数。"}
+{"id": "gq-v2-031", "query": "公司不给加班费能去劳动局告吗", "expected_article_nos": [], "type": "out_of_scope", "notes": "劳动法/劳动争议调解仲裁法；民法典不规定加班费与劳动监察。"}
+{"id": "gq-v2-032", "query": "被骗了报案后警察多久立案", "expected_article_nos": [], "type": "out_of_scope", "notes": "刑事/治安程序（刑事诉讼法、治安管理处罚法）；超出民法典。"}
+{"id": "gq-v2-033", "query": "商标被别人抢注了怎么申诉", "expected_article_nos": [], "type": "out_of_scope", "notes": "商标法；民法典不规定商标注册与异议程序。"}
+{"id": "gq-v2-034", "query": "公司要注销了债务怎么清算", "expected_article_nos": [], "type": "out_of_scope", "notes": "公司法/企业破产法；清算程序不属民法典。"}
+{"id": "gq-v2-035", "query": "无证驾驶会被拘留几天", "expected_article_nos": [], "type": "out_of_scope", "notes": "道路交通安全法/行政处罚法；行政拘留不属民法典。"}
+{"id": "gq-v2-036", "query": "基金的收益率一般有多少", "expected_article_nos": [], "type": "out_of_scope", "notes": "非法律问题（投资理财）。"}

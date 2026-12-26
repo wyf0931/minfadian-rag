@@ -1,0 +1,28 @@
+{"id": "gq-d001", "query": "民法调整平等主体之间的人身关系和财产关系吗", "expected_article_nos": [2], "type": "colloquial", "source_article_no": 2, "notes": "抽样第2条；原文『民法调整平等主体的自然人、法人和非法人组织之间的人身关系和财产关系』。"}
+{"id": "gq-d002", "query": "代理包括委托代理和法定代理吗", "expected_article_nos": [163], "type": "colloquial", "source_article_no": 163, "notes": "抽样第163条；原文『代理包括委托代理和法定代理』。"}
+{"id": "gq-d003", "query": "自愿实施紧急救助造成受助人损害救助人承担民事责任吗", "expected_article_nos": [184], "type": "colloquial", "source_article_no": 184, "notes": "抽样第184条；原文『因自愿实施紧急救助行为造成受助人损害的，救助人不承担民事责任』。"}
+{"id": "gq-d004", "query": "一方违约损害对方人身权益财产权益受损害方可以选择违约责任或者侵权责任吗", "expected_article_nos": [186], "type": "colloquial", "source_article_no": 186, "notes": "抽样第186条；原文『因当事人一方的违约行为，损害对方人身权益、财产权益的，受损害方有权选择请求其承担违约责任或者侵权责任』。"}
+{"id": "gq-d005", "query": "设立建设用地使用权可以采取出让或者划拨等方式吗", "expected_article_nos": [347], "type": "colloquial", "source_article_no": 347, "notes": "抽样第347条；原文『设立建设用地使用权，可以采取出让或者划拨等方式』。"}
+{"id": "gq-d006", "query": "建设用地使用权人改变土地用途需要经有关行政主管部门批准吗", "expected_article_nos": [350], "type": "colloquial", "source_article_no": 350, "notes": "抽样第350条；原文『建设用地使用权人应当合理利用土地，不得改变土地用途；需要改变土地用途的，应当依法经有关行政主管部门批准』。"}
+{"id": "gq-d007", "query": "以动产抵押的抵押权自抵押合同生效时设立吗", "expected_article_nos": [403], "type": "colloquial", "source_article_no": 403, "notes": "抽样第403条；原文『以动产抵押的，抵押权自抵押合同生效时设立；未经登记，不得对抗善意第三人』。"}
+{"id": "gq-d008", "query": "同一财产既设立抵押权又设立质权的价款清偿顺序怎么确定", "expected_article_nos": [415], "type": "colloquial", "source_article_no": 415, "notes": "抽样第415条；原文『同一财产既设立抵押权又设立质权的，拍卖、变卖该财产所得的价款按照登记、交付的时间先后确定清偿顺序』。"}
+{"id": "gq-d009", "query": "格式条款不合理地免除提供方责任该条款有效吗", "expected_article_nos": [497], "type": "colloquial", "source_article_no": 497, "notes": "抽样第497条；原文『有下列情形之一的，该格式条款无效：…（二）提供格式条款一方不合理地免除或者减轻其责任…』。"}
+{"id": "gq-d010", "query": "当事人约定由债务人向第三人履行债务债务人未履行向谁承担违约责任", "expected_article_nos": [522], "type": "colloquial", "source_article_no": 522, "notes": "抽样第522条；原文『当事人约定由债务人向第三人履行债务，债务人未向第三人履行债务或者履行债务不符合约定的，应当向债权人承担违约责任』。"}
+{"id": "gq-d011", "query": "债权人可以拒绝债务人提前履行债务吗", "expected_article_nos": [530], "type": "colloquial", "source_article_no": 530, "notes": "抽样第530条；原文『债权人可以拒绝债务人提前履行债务，但是提前履行不损害债权人利益的除外』。"}
+{"id": "gq-d012", "query": "因不可抗力致使不能实现合同目的可以解除合同吗", "expected_article_nos": [563], "type": "colloquial", "source_article_no": 563, "notes": "抽样第563条；原文『有下列情形之一的，当事人可以解除合同：（一）因不可抗力致使不能实现合同目的…』。"}
+{"id": "gq-d013", "query": "出卖人多交标的物买受人可以拒绝接收多交的部分吗", "expected_article_nos": [629], "type": "colloquial", "source_article_no": 629, "notes": "抽样第629条；原文『出卖人多交标的物的，买受人可以接收或者拒绝接收多交的部分』。"}
+{"id": "gq-d014", "query": "租赁期限六个月以上应当采用书面形式吗", "expected_article_nos": [707], "type": "colloquial", "source_article_no": 707, "notes": "抽样第707条；原文『租赁期限六个月以上的，应当采用书面形式』。"}
+{"id": "gq-d015", "query": "承租人经出租人同意可以将租赁物转租给第三人吗", "expected_article_nos": [716], "type": "colloquial", "source_article_no": 716, "notes": "抽样第716条；原文『承租人经出租人同意，可以将租赁物转租给第三人』。"}
+{"id": "gq-d016", "query": "发包人未按照约定支付价款承包人可以催告吗", "expected_article_nos": [807], "type": "colloquial", "source_article_no": 807, "notes": "抽样第807条；原文『发包人未按照约定支付价款的，承包人可以催告发包人在合理期限内支付价款』。"}
+{"id": "gq-d017", "query": "从事公共运输的承运人不得拒绝旅客合理的运输要求吗", "expected_article_nos": [810], "type": "colloquial", "source_article_no": 810, "notes": "抽样第810条；原文『从事公共运输的承运人不得拒绝旅客、托运人通常、合理的运输要求』。"}
+{"id": "gq-d018", "query": "托运人不支付运费承运人对运输货物享有留置权吗", "expected_article_nos": [836], "type": "colloquial", "source_article_no": 836, "notes": "抽样第836条；原文『托运人或者收货人不支付运费、保管费或者其他费用的，承运人对相应的运输货物享有留置权』。"}
+{"id": "gq-d019", "query": "技术转让合同包括专利权转让和专利申请权转让吗", "expected_article_nos": [863], "type": "colloquial", "source_article_no": 863, "notes": "抽样第863条；原文『技术转让合同包括专利权转让、专利申请权转让、技术秘密转让等合同』。"}
+{"id": "gq-d020", "query": "保管人保管不善造成保管物毁损灭失要承担赔偿责任吗", "expected_article_nos": [897], "type": "colloquial", "source_article_no": 897, "notes": "抽样第897条；原文『保管期内，因保管人保管不善造成保管物毁损、灭失的，保管人应当承担赔偿责任』。"}
+{"id": "gq-d021", "query": "受托人应当按照委托人要求报告委托事务处理情况吗", "expected_article_nos": [924], "type": "colloquial", "source_article_no": 924, "notes": "抽样第924条；原文『受托人应当按照委托人的要求，报告委托事务的处理情况』。"}
+{"id": "gq-d022", "query": "限制民事行为能力人在学校学习期间受到人身损害学校要承担侵权责任吗", "expected_article_nos": [1200], "type": "colloquial", "source_article_no": 1200, "notes": "抽样第1200条；原文『限制民事行为能力人在学校或者其他教育机构学习、生活期间受到人身损害，学校…未尽到教育、管理职责的，应当承担侵权责任』。"}
+{"id": "gq-d023", "query": "机动车发生交通事故造成损害依照道路交通安全法律承担赔偿责任吗", "expected_article_nos": [1208], "type": "colloquial", "source_article_no": 1208, "notes": "抽样第1208条；原文『机动车发生交通事故造成损害的，依照道路交通安全法律和本法的有关规定承担赔偿责任』。"}
+{"id": "gq-d024", "query": "未对动物采取安全措施造成他人损害饲养人承担侵权责任吗", "expected_article_nos": [1246], "type": "colloquial", "source_article_no": 1246, "notes": "抽样第1246条；原文『违反管理规定，未对动物采取安全措施造成他人损害的，动物饲养人或者管理人应当承担侵权责任』。"}
+{"id": "gq-d025", "query": "醉驾撞人会被判刑坐牢吗", "expected_article_nos": [], "type": "out_of_scope", "notes": "刑法/道路交通安全法；民法典不规定刑罚，应拒答。"}
+{"id": "gq-d026", "query": "公司不给员工缴纳社保怎么办", "expected_article_nos": [], "type": "out_of_scope", "notes": "劳动法/社会保险法；民法典不覆盖社保缴纳，应拒答。"}
+{"id": "gq-d027", "query": "申请商标注册要多久", "expected_article_nos": [], "type": "out_of_scope", "notes": "商标法；民法典不规定商标注册程序，应拒答。"}
+{"id": "gq-d028", "query": "个人所得税税率是多少", "expected_article_nos": [], "type": "out_of_scope", "notes": "个人所得税法；民法典不规定税率，应拒答。"}

@@ -1,0 +1,1374 @@
+{
+  "law": "中华人民共和国民法典",
+  "article_total": 1260,
+  "parts": [
+    {
+      "part_no": 1,
+      "part_title": "总则",
+      "fenbian": [],
+      "chapters": [
+        {
+          "chapter_no": 1,
+          "chapter_title": "基本规定",
+          "sections": [],
+          "article_range": [
+            1,
+            12
+          ],
+          "article_count": 12
+        },
+        {
+          "chapter_no": 2,
+          "chapter_title": "自然人",
+          "sections": [
+            {
+              "section_no": 1,
+              "section_title": "民事权利能力和民事行为能力",
+              "article_range": [
+                13,
+                25
+              ],
+              "article_count": 13
+            },
+            {
+              "section_no": 2,
+              "section_title": "监护",
+              "article_range": [
+                26,
+                39
+              ],
+              "article_count": 14
+            },
+            {
+              "section_no": 3,
+              "section_title": "宣告失踪和宣告死亡",
+              "article_range": [
+                40,
+                53
+              ],
+              "article_count": 14
+            },
+            {
+              "section_no": 4,
+              "section_title": "个体工商户和农村承包经营户",
+              "article_range": [
+                54,
+                56
+              ],
+              "article_count": 3
+            }
+          ],
+          "article_range": [
+            13,
+            56
+          ],
+          "article_count": 44
+        },
+        {
+          "chapter_no": 3,
+          "chapter_title": "法人",
+          "sections": [
+            {
+              "section_no": 1,
+              "section_title": "一般规定",
+              "article_range": [
+                57,
+                75
+              ],
+              "article_count": 19
+            },
+            {
+              "section_no": 2,
+              "section_title": "营利法人",
+              "article_range": [
+                76,
+                86
+              ],
+              "article_count": 11
+            },
+            {
+              "section_no": 3,
+              "section_title": "非营利法人",
+              "article_range": [
+                87,
+                95
+              ],
+              "article_count": 9
+            },
+            {
+              "section_no": 4,
+              "section_title": "特别法人",
+              "article_range": [
+                96,
+                101
+              ],
+              "article_count": 6
+            }
+          ],
+          "article_range": [
+            57,
+            101
+          ],
+          "article_count": 45
+        },
+        {
+          "chapter_no": 4,
+          "chapter_title": "非法人组织",
+          "sections": [],
+          "article_range": [
+            102,
+            108
+          ],
+          "article_count": 7
+        },
+        {
+          "chapter_no": 5,
+          "chapter_title": "民事权利",
+          "sections": [],
+          "article_range": [
+            109,
+            132
+          ],
+          "article_count": 24
+        },
+        {
+          "chapter_no": 6,
+          "chapter_title": "民事法律行为",
+          "sections": [
+            {
+              "section_no": 1,
+              "section_title": "一般规定",
+              "article_range": [
+                133,
+                136
+              ],
+              "article_count": 4
+            },
+            {
+              "section_no": 2,
+              "section_title": "意思表示",
+              "article_range": [
+                137,
+                142
+              ],
+              "article_count": 6
+            },
+            {
+              "section_no": 3,
+              "section_title": "民事法律行为的效力",
+              "article_range": [
+                143,
+                157
+              ],
+              "article_count": 15
+            },
+            {
+              "section_no": 4,
+              "section_title": "民事法律行为的附条件和附期限",
+              "article_range": [
+                158,
+                160
+              ],
+              "article_count": 3
+            }
+          ],
+          "article_range": [
+            133,
+            160
+          ],
+          "article_count": 28
+        },
+        {
+          "chapter_no": 7,
+          "chapter_title": "代理",
+          "sections": [
+            {
+              "section_no": 1,
+              "section_title": "一般规定",
+              "article_range": [
+                161,
+                164
+              ],
+              "article_count": 4
+            },
+            {
+              "section_no": 2,
+              "section_title": "委托代理",
+              "article_range": [
+                165,
+                172
+              ],
+              "article_count": 8
+            },
+            {
+              "section_no": 3,
+              "section_title": "代理终止",
+              "article_range": [
+                173,
+                175
+              ],
+              "article_count": 3
+            }
+          ],
+          "article_range": [
+            161,
+            175
+          ],
+          "article_count": 15
+        },
+        {
+          "chapter_no": 8,
+          "chapter_title": "民事责任",
+          "sections": [],
+          "article_range": [
+            176,
+            187
+          ],
+          "article_count": 12
+        },
+        {
+          "chapter_no": 9,
+          "chapter_title": "诉讼时效",
+          "sections": [],
+          "article_range": [
+            188,
+            199
+          ],
+          "article_count": 12
+        },
+        {
+          "chapter_no": 10,
+          "chapter_title": "期间计算",
+          "sections": [],
+          "article_range": [
+            200,
+            204
+          ],
+          "article_count": 5
+        }
+      ],
+      "article_range": [
+        1,
+        204
+      ],
+      "article_count": 204
+    },
+    {
+      "part_no": 2,
+      "part_title": "物权",
+      "fenbian": [
+        {
+          "fenbian_no": 1,
+          "fenbian_title": "通则",
+          "chapters": [
+            {
+              "chapter_no": 1,
+              "chapter_title": "一般规定",
+              "sections": [],
+              "article_range": [
+                205,
+                208
+              ],
+              "article_count": 4
+            },
+            {
+              "chapter_no": 2,
+              "chapter_title": "物权的设立、变更、转让和消灭",
+              "sections": [
+                {
+                  "section_no": 1,
+                  "section_title": "不动产登记",
+                  "article_range": [
+                    209,
+                    223
+                  ],
+                  "article_count": 15
+                },
+                {
+                  "section_no": 2,
+                  "section_title": "动产交付",
+                  "article_range": [
+                    224,
+                    228
+                  ],
+                  "article_count": 5
+                },
+                {
+                  "section_no": 3,
+                  "section_title": "其他规定",
+                  "article_range": [
+                    229,
+                    232
+                  ],
+                  "article_count": 4
+                }
+              ],
+              "article_range": [
+                209,
+                232
+              ],
+              "article_count": 24
+            },
+            {
+              "chapter_no": 3,
+              "chapter_title": "物权的保护",
+              "sections": [],
+              "article_range": [
+                233,
+                239
+              ],
+              "article_count": 7
+            }
+          ],
+          "article_range": [
+            205,
+            239
+          ],
+          "article_count": 35
+        },
+        {
+          "fenbian_no": 2,
+          "fenbian_title": "所有权",
+          "chapters": [
+            {
+              "chapter_no": 4,
+              "chapter_title": "一般规定",
+              "sections": [],
+              "article_range": [
+                240,
+                245
+              ],
+              "article_count": 6
+            },
+            {
+              "chapter_no": 5,
+              "chapter_title": "国家所有权和集体所有权、私人所有权",
+              "sections": [],
+              "article_range": [
+                246,
+                270
+              ],
+              "article_count": 25
+            },
+            {
+              "chapter_no": 6,
+              "chapter_title": "业主的建筑物区分所有权",
+              "sections": [],
+              "article_range": [
+                271,
+                287
+              ],
+              "article_count": 17
+            },
+            {
+              "chapter_no": 7,
+              "chapter_title": "相邻关系",
+              "sections": [],
+              "article_range": [
+                288,
+                296
+              ],
+              "article_count": 9
+            },
+            {
+              "chapter_no": 8,
+              "chapter_title": "共有",
+              "sections": [],
+              "article_range": [
+                297,
+                310
+              ],
+              "article_count": 14
+            },
+            {
+              "chapter_no": 9,
+              "chapter_title": "所有权取得的特别规定",
+              "sections": [],
+              "article_range": [
+                311,
+                322
+              ],
+              "article_count": 12
+            }
+          ],
+          "article_range": [
+            240,
+            322
+          ],
+          "article_count": 83
+        },
+        {
+          "fenbian_no": 3,
+          "fenbian_title": "用益物权",
+          "chapters": [
+            {
+              "chapter_no": 10,
+              "chapter_title": "一般规定",
+              "sections": [],
+              "article_range": [
+                323,
+                329
+              ],
+              "article_count": 7
+            },
+            {
+              "chapter_no": 11,
+              "chapter_title": "土地承包经营权",
+              "sections": [],
+              "article_range": [
+                330,
+                343
+              ],
+              "article_count": 14
+            },
+            {
+              "chapter_no": 12,
+              "chapter_title": "建设用地使用权",
+              "sections": [],
+              "article_range": [
+                344,
+                361
+              ],
+              "article_count": 18
+            },
+            {
+              "chapter_no": 13,
+              "chapter_title": "宅基地使用权",
+              "sections": [],
+              "article_range": [
+                362,
+                365
+              ],
+              "article_count": 4
+            },
+            {
+              "chapter_no": 14,
+              "chapter_title": "居住权",
+              "sections": [],
+              "article_range": [
+                366,
+                371
+              ],
+              "article_count": 6
+            },
+            {
+              "chapter_no": 15,
+              "chapter_title": "地役权",
+              "sections": [],
+              "article_range": [
+                372,
+                385
+              ],
+              "article_count": 14
+            }
+          ],
+          "article_range": [
+            323,
+            385
+          ],
+          "article_count": 63
+        },
+        {
+          "fenbian_no": 4,
+          "fenbian_title": "担保物权",
+          "chapters": [
+            {
+              "chapter_no": 16,
+              "chapter_title": "一般规定",
+              "sections": [],
+              "article_range": [
+                386,
+                393
+              ],
+              "article_count": 8
+            },
+            {
+              "chapter_no": 17,
+              "chapter_title": "抵押权",
+              "sections": [
+                {
+                  "section_no": 1,
+                  "section_title": "一般抵押权",
+                  "article_range": [
+                    394,
+                    419
+                  ],
+                  "article_count": 26
+                },
+                {
+                  "section_no": 2,
+                  "section_title": "最高额抵押权",
+                  "article_range": [
+                    420,
+                    424
+                  ],
+                  "article_count": 5
+                }
+              ],
+              "article_range": [
+                394,
+                424
+              ],
+              "article_count": 31
+            },
+            {
+              "chapter_no": 18,
+              "chapter_title": "质权",
+              "sections": [
+                {
+                  "section_no": 1,
+                  "section_title": "动产质权",
+                  "article_range": [
+                    425,
+                    439
+                  ],
+                  "article_count": 15
+                },
+                {
+                  "section_no": 2,
+                  "section_title": "权利质权",
+                  "article_range": [
+                    440,
+                    446
+                  ],
+                  "article_count": 7
+                }
+              ],
+              "article_range": [
+                425,
+                446
+              ],
+              "article_count": 22
+            },
+            {
+              "chapter_no": 19,
+              "chapter_title": "留置权",
+              "sections": [],
+              "article_range": [
+                447,
+                457
+              ],
+              "article_count": 11
+            }
+          ],
+          "article_range": [
+            386,
+            457
+          ],
+          "article_count": 72
+        },
+        {
+          "fenbian_no": 5,
+          "fenbian_title": "占有",
+          "chapters": [
+            {
+              "chapter_no": 20,
+              "chapter_title": "占有",
+              "sections": [],
+              "article_range": [
+                458,
+                462
+              ],
+              "article_count": 5
+            }
+          ],
+          "article_range": [
+            458,
+            462
+          ],
+          "article_count": 5
+        }
+      ],
+      "chapters": [],
+      "article_range": [
+        205,
+        462
+      ],
+      "article_count": 258
+    },
+    {
+      "part_no": 3,
+      "part_title": "合同",
+      "fenbian": [
+        {
+          "fenbian_no": 1,
+          "fenbian_title": "通则",
+          "chapters": [
+            {
+              "chapter_no": 1,
+              "chapter_title": "一般规定",
+              "sections": [],
+              "article_range": [
+                463,
+                468
+              ],
+              "article_count": 6
+            },
+            {
+              "chapter_no": 2,
+              "chapter_title": "合同的订立",
+              "sections": [],
+              "article_range": [
+                469,
+                501
+              ],
+              "article_count": 33
+            },
+            {
+              "chapter_no": 3,
+              "chapter_title": "合同的效力",
+              "sections": [],
+              "article_range": [
+                502,
+                508
+              ],
+              "article_count": 7
+            },
+            {
+              "chapter_no": 4,
+              "chapter_title": "合同的履行",
+              "sections": [],
+              "article_range": [
+                509,
+                534
+              ],
+              "article_count": 26
+            },
+            {
+              "chapter_no": 5,
+              "chapter_title": "合同的保全",
+              "sections": [],
+              "article_range": [
+                535,
+                542
+              ],
+              "article_count": 8
+            },
+            {
+              "chapter_no": 6,
+              "chapter_title": "合同的变更和转让",
+              "sections": [],
+              "article_range": [
+                543,
+                556
+              ],
+              "article_count": 14
+            },
+            {
+              "chapter_no": 7,
+              "chapter_title": "合同的权利义务终止",
+              "sections": [],
+              "article_range": [
+                557,
+                576
+              ],
+              "article_count": 20
+            },
+            {
+              "chapter_no": 8,
+              "chapter_title": "违约责任",
+              "sections": [],
+              "article_range": [
+                577,
+                594
+              ],
+              "article_count": 18
+            }
+          ],
+          "article_range": [
+            463,
+            594
+          ],
+          "article_count": 132
+        },
+        {
+          "fenbian_no": 2,
+          "fenbian_title": "典型合同",
+          "chapters": [
+            {
+              "chapter_no": 9,
+              "chapter_title": "买卖合同",
+              "sections": [],
+              "article_range": [
+                595,
+                647
+              ],
+              "article_count": 53
+            },
+            {
+              "chapter_no": 10,
+              "chapter_title": "供用电、水、气、热力合同",
+              "sections": [],
+              "article_range": [
+                648,
+                656
+              ],
+              "article_count": 9
+            },
+            {
+              "chapter_no": 11,
+              "chapter_title": "赠与合同",
+              "sections": [],
+              "article_range": [
+                657,
+                666
+              ],
+              "article_count": 10
+            },
+            {
+              "chapter_no": 12,
+              "chapter_title": "借款合同",
+              "sections": [],
+              "article_range": [
+                667,
+                680
+              ],
+              "article_count": 14
+            },
+            {
+              "chapter_no": 13,
+              "chapter_title": "保证合同",
+              "sections": [
+                {
+                  "section_no": 1,
+                  "section_title": "一般规定",
+                  "article_range": [
+                    681,
+                    690
+                  ],
+                  "article_count": 10
+                },
+                {
+                  "section_no": 2,
+                  "section_title": "保证责任",
+                  "article_range": [
+                    691,
+                    702
+                  ],
+                  "article_count": 12
+                }
+              ],
+              "article_range": [
+                681,
+                702
+              ],
+              "article_count": 22
+            },
+            {
+              "chapter_no": 14,
+              "chapter_title": "租赁合同",
+              "sections": [],
+              "article_range": [
+                703,
+                734
+              ],
+              "article_count": 32
+            },
+            {
+              "chapter_no": 15,
+              "chapter_title": "融资租赁合同",
+              "sections": [],
+              "article_range": [
+                735,
+                760
+              ],
+              "article_count": 26
+            },
+            {
+              "chapter_no": 16,
+              "chapter_title": "保理合同",
+              "sections": [],
+              "article_range": [
+                761,
+                769
+              ],
+              "article_count": 9
+            },
+            {
+              "chapter_no": 17,
+              "chapter_title": "承揽合同",
+              "sections": [],
+              "article_range": [
+                770,
+                787
+              ],
+              "article_count": 18
+            },
+            {
+              "chapter_no": 18,
+              "chapter_title": "建设工程合同",
+              "sections": [],
+              "article_range": [
+                788,
+                808
+              ],
+              "article_count": 21
+            },
+            {
+              "chapter_no": 19,
+              "chapter_title": "运输合同",
+              "sections": [
+                {
+                  "section_no": 1,
+                  "section_title": "一般规定",
+                  "article_range": [
+                    809,
+                    813
+                  ],
+                  "article_count": 5
+                },
+                {
+                  "section_no": 2,
+                  "section_title": "客运合同",
+                  "article_range": [
+                    814,
+                    824
+                  ],
+                  "article_count": 11
+                },
+                {
+                  "section_no": 3,
+                  "section_title": "货运合同",
+                  "article_range": [
+                    825,
+                    837
+                  ],
+                  "article_count": 13
+                },
+                {
+                  "section_no": 4,
+                  "section_title": "多式联运合同",
+                  "article_range": [
+                    838,
+                    842
+                  ],
+                  "article_count": 5
+                }
+              ],
+              "article_range": [
+                809,
+                842
+              ],
+              "article_count": 34
+            },
+            {
+              "chapter_no": 20,
+              "chapter_title": "技术合同",
+              "sections": [
+                {
+                  "section_no": 1,
+                  "section_title": "一般规定",
+                  "article_range": [
+                    843,
+                    850
+                  ],
+                  "article_count": 8
+                },
+                {
+                  "section_no": 2,
+                  "section_title": "技术开发合同",
+                  "article_range": [
+                    851,
+                    861
+                  ],
+                  "article_count": 11
+                },
+                {
+                  "section_no": 3,
+                  "section_title": "技术转让合同和技术许可合同",
+                  "article_range": [
+                    862,
+                    877
+                  ],
+                  "article_count": 16
+                },
+                {
+                  "section_no": 4,
+                  "section_title": "技术咨询合同和技术服务合同",
+                  "article_range": [
+                    878,
+                    887
+                  ],
+                  "article_count": 10
+                }
+              ],
+              "article_range": [
+                843,
+                887
+              ],
+              "article_count": 45
+            },
+            {
+              "chapter_no": 21,
+              "chapter_title": "保管合同",
+              "sections": [],
+              "article_range": [
+                888,
+                903
+              ],
+              "article_count": 16
+            },
+            {
+              "chapter_no": 22,
+              "chapter_title": "仓储合同",
+              "sections": [],
+              "article_range": [
+                904,
+                918
+              ],
+              "article_count": 15
+            },
+            {
+              "chapter_no": 23,
+              "chapter_title": "委托合同",
+              "sections": [],
+              "article_range": [
+                919,
+                936
+              ],
+              "article_count": 18
+            },
+            {
+              "chapter_no": 24,
+              "chapter_title": "物业服务合同",
+              "sections": [],
+              "article_range": [
+                937,
+                950
+              ],
+              "article_count": 14
+            },
+            {
+              "chapter_no": 25,
+              "chapter_title": "行纪合同",
+              "sections": [],
+              "article_range": [
+                951,
+                960
+              ],
+              "article_count": 10
+            },
+            {
+              "chapter_no": 26,
+              "chapter_title": "中介合同",
+              "sections": [],
+              "article_range": [
+                961,
+                966
+              ],
+              "article_count": 6
+            },
+            {
+              "chapter_no": 27,
+              "chapter_title": "合伙合同",
+              "sections": [],
+              "article_range": [
+                967,
+                978
+              ],
+              "article_count": 12
+            }
+          ],
+          "article_range": [
+            595,
+            978
+          ],
+          "article_count": 384
+        },
+        {
+          "fenbian_no": 3,
+          "fenbian_title": "准合同",
+          "chapters": [
+            {
+              "chapter_no": 28,
+              "chapter_title": "无因管理",
+              "sections": [],
+              "article_range": [
+                979,
+                984
+              ],
+              "article_count": 6
+            },
+            {
+              "chapter_no": 29,
+              "chapter_title": "不当得利",
+              "sections": [],
+              "article_range": [
+                985,
+                988
+              ],
+              "article_count": 4
+            }
+          ],
+          "article_range": [
+            979,
+            988
+          ],
+          "article_count": 10
+        }
+      ],
+      "chapters": [],
+      "article_range": [
+        463,
+        988
+      ],
+      "article_count": 526
+    },
+    {
+      "part_no": 4,
+      "part_title": "人格权",
+      "fenbian": [],
+      "chapters": [
+        {
+          "chapter_no": 1,
+          "chapter_title": "一般规定",
+          "sections": [],
+          "article_range": [
+            989,
+            1001
+          ],
+          "article_count": 13
+        },
+        {
+          "chapter_no": 2,
+          "chapter_title": "生命权、身体权和健康权",
+          "sections": [],
+          "article_range": [
+            1002,
+            1011
+          ],
+          "article_count": 10
+        },
+        {
+          "chapter_no": 3,
+          "chapter_title": "姓名权和名称权",
+          "sections": [],
+          "article_range": [
+            1012,
+            1017
+          ],
+          "article_count": 6
+        },
+        {
+          "chapter_no": 4,
+          "chapter_title": "肖像权",
+          "sections": [],
+          "article_range": [
+            1018,
+            1023
+          ],
+          "article_count": 6
+        },
+        {
+          "chapter_no": 5,
+          "chapter_title": "名誉权和荣誉权",
+          "sections": [],
+          "article_range": [
+            1024,
+            1031
+          ],
+          "article_count": 8
+        },
+        {
+          "chapter_no": 6,
+          "chapter_title": "隐私权和个人信息保护",
+          "sections": [],
+          "article_range": [
+            1032,
+            1039
+          ],
+          "article_count": 8
+        }
+      ],
+      "article_range": [
+        989,
+        1039
+      ],
+      "article_count": 51
+    },
+    {
+      "part_no": 5,
+      "part_title": "婚姻家庭",
+      "fenbian": [],
+      "chapters": [
+        {
+          "chapter_no": 1,
+          "chapter_title": "一般规定",
+          "sections": [],
+          "article_range": [
+            1040,
+            1045
+          ],
+          "article_count": 6
+        },
+        {
+          "chapter_no": 2,
+          "chapter_title": "结婚",
+          "sections": [],
+          "article_range": [
+            1046,
+            1054
+          ],
+          "article_count": 9
+        },
+        {
+          "chapter_no": 3,
+          "chapter_title": "家庭关系",
+          "sections": [
+            {
+              "section_no": 1,
+              "section_title": "夫妻关系",
+              "article_range": [
+                1055,
+                1066
+              ],
+              "article_count": 12
+            },
+            {
+              "section_no": 2,
+              "section_title": "父母子女关系和其他近亲属关系",
+              "article_range": [
+                1067,
+                1075
+              ],
+              "article_count": 9
+            }
+          ],
+          "article_range": [
+            1055,
+            1075
+          ],
+          "article_count": 21
+        },
+        {
+          "chapter_no": 4,
+          "chapter_title": "离婚",
+          "sections": [],
+          "article_range": [
+            1076,
+            1092
+          ],
+          "article_count": 17
+        },
+        {
+          "chapter_no": 5,
+          "chapter_title": "收养",
+          "sections": [
+            {
+              "section_no": 1,
+              "section_title": "收养关系的成立",
+              "article_range": [
+                1093,
+                1110
+              ],
+              "article_count": 18
+            },
+            {
+              "section_no": 2,
+              "section_title": "收养的效力",
+              "article_range": [
+                1111,
+                1113
+              ],
+              "article_count": 3
+            },
+            {
+              "section_no": 3,
+              "section_title": "收养关系的解除",
+              "article_range": [
+                1114,
+                1118
+              ],
+              "article_count": 5
+            }
+          ],
+          "article_range": [
+            1093,
+            1118
+          ],
+          "article_count": 26
+        }
+      ],
+      "article_range": [
+        1040,
+        1118
+      ],
+      "article_count": 79
+    },
+    {
+      "part_no": 6,
+      "part_title": "继承",
+      "fenbian": [],
+      "chapters": [
+        {
+          "chapter_no": 1,
+          "chapter_title": "一般规定",
+          "sections": [],
+          "article_range": [
+            1119,
+            1125
+          ],
+          "article_count": 7
+        },
+        {
+          "chapter_no": 2,
+          "chapter_title": "法定继承",
+          "sections": [],
+          "article_range": [
+            1126,
+            1132
+          ],
+          "article_count": 7
+        },
+        {
+          "chapter_no": 3,
+          "chapter_title": "遗嘱继承和遗赠",
+          "sections": [],
+          "article_range": [
+            1133,
+            1144
+          ],
+          "article_count": 12
+        },
+        {
+          "chapter_no": 4,
+          "chapter_title": "遗产的处理",
+          "sections": [],
+          "article_range": [
+            1145,
+            1163
+          ],
+          "article_count": 19
+        }
+      ],
+      "article_range": [
+        1119,
+        1163
+      ],
+      "article_count": 45
+    },
+    {
+      "part_no": 7,
+      "part_title": "侵权责任",
+      "fenbian": [],
+      "chapters": [
+        {
+          "chapter_no": 1,
+          "chapter_title": "一般规定",
+          "sections": [],
+          "article_range": [
+            1164,
+            1178
+          ],
+          "article_count": 15
+        },
+        {
+          "chapter_no": 2,
+          "chapter_title": "损害赔偿",
+          "sections": [],
+          "article_range": [
+            1179,
+            1187
+          ],
+          "article_count": 9
+        },
+        {
+          "chapter_no": 3,
+          "chapter_title": "责任主体的特殊规定",
+          "sections": [],
+          "article_range": [
+            1188,
+            1201
+          ],
+          "article_count": 14
+        },
+        {
+          "chapter_no": 4,
+          "chapter_title": "产品责任",
+          "sections": [],
+          "article_range": [
+            1202,
+            1207
+          ],
+          "article_count": 6
+        },
+        {
+          "chapter_no": 5,
+          "chapter_title": "机动车交通事故责任",
+          "sections": [],
+          "article_range": [
+            1208,
+            1217
+          ],
+          "article_count": 10
+        },
+        {
+          "chapter_no": 6,
+          "chapter_title": "医疗损害责任",
+          "sections": [],
+          "article_range": [
+            1218,
+            1228
+          ],
+          "article_count": 11
+        },
+        {
+          "chapter_no": 7,
+          "chapter_title": "环境污染和生态破坏责任",
+          "sections": [],
+          "article_range": [
+            1229,
+            1235
+          ],
+          "article_count": 7
+        },
+        {
+          "chapter_no": 8,
+          "chapter_title": "高度危险责任",
+          "sections": [],
+          "article_range": [
+            1236,
+            1244
+          ],
+          "article_count": 9
+        },
+        {
+          "chapter_no": 9,
+          "chapter_title": "饲养动物损害责任",
+          "sections": [],
+          "article_range": [
+            1245,
+            1251
+          ],
+          "article_count": 7
+        },
+        {
+          "chapter_no": 10,
+          "chapter_title": "建筑物和物件损害责任",
+          "sections": [],
+          "article_range": [
+            1252,
+            1258
+          ],
+          "article_count": 7
+        }
+      ],
+      "article_range": [
+        1164,
+        1258
+      ],
+      "article_count": 95
+    },
+    {
+      "part_no": null,
+      "part_title": "附则",
+      "fenbian": [],
+      "chapters": [],
+      "article_range": [
+        1259,
+        1260
+      ],
+      "article_count": 2
+    }
+  ]
+}

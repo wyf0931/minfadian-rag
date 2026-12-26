@@ -1,0 +1,369 @@
+{
+  "mode": "mock",
+  "n_queries": 12,
+  "corpus_sha256_16": "28c12e0e1f3c16d8",
+  "currency_verified": false,
+  "retrieval": {
+    "rows": [
+      {
+        "id": "gq-001",
+        "qa_type": "direct_no",
+        "query": "第五百一十条说了什么？",
+        "expected": [
+          510
+        ],
+        "top5": [
+          510
+        ],
+        "recall": 1.0,
+        "rr": 1.0,
+        "direct_top1_ok": true
+      },
+      {
+        "id": "gq-002",
+        "qa_type": "direct_no",
+        "query": "第510条",
+        "expected": [
+          510
+        ],
+        "top5": [
+          510
+        ],
+        "recall": 1.0,
+        "rr": 1.0,
+        "direct_top1_ok": true
+      },
+      {
+        "id": "gq-003",
+        "qa_type": "direct_no_out_of_range",
+        "query": "第1261条说了什么？",
+        "expected": [],
+        "top5": [],
+        "recall": null,
+        "rr": 0.0,
+        "direct_top1_ok": null
+      },
+      {
+        "id": "gq-004",
+        "qa_type": "term",
+        "query": "约定的违约金过分高于造成的损失，可以请求调整吗？",
+        "expected": [
+          585
+        ],
+        "top5": [
+          585,
+          588,
+          793,
+          584,
+          1235
+        ],
+        "recall": 1.0,
+        "rr": 1.0,
+        "direct_top1_ok": null
+      },
+      {
+        "id": "gq-005",
+        "qa_type": "term",
+        "query": "高空抛物致人损害谁来赔偿？",
+        "expected": [
+          1254
+        ],
+        "top5": [
+          1240,
+          1254,
+          1250,
+          1253,
+          1241
+        ],
+        "recall": 1.0,
+        "rr": 0.5,
+        "direct_top1_ok": null
+      },
+      {
+        "id": "gq-006",
+        "qa_type": "term",
+        "query": "好意同乘发生交通事故怎么担责？",
+        "expected": [
+          1217
+        ],
+        "top5": [
+          1217,
+          1209,
+          1215,
+          1208,
+          1210
+        ],
+        "recall": 1.0,
+        "rr": 1.0,
+        "direct_top1_ok": null
+      },
+      {
+        "id": "gq-007",
+        "qa_type": "colloquial",
+        "query": "房东不退押金怎么办？",
+        "expected": [
+          703
+        ],
+        "top5": [
+          358,
+          816,
+          938,
+          949,
+          76
+        ],
+        "recall": 0.0,
+        "rr": 0.0,
+        "direct_top1_ok": null
+      },
+      {
+        "id": "gq-008",
+        "qa_type": "colloquial",
+        "query": "老公偷偷借钱，我要替他还吗？",
+        "expected": [
+          1064
+        ],
+        "top5": [
+          36,
+          24,
+          667,
+          675,
+          678
+        ],
+        "recall": 0.0,
+        "rr": 0.0,
+        "direct_top1_ok": null
+      },
+      {
+        "id": "gq-009",
+        "qa_type": "colloquial",
+        "query": "孩子打赏主播的钱能要回来吗？",
+        "expected": [
+          19,
+          145
+        ],
+        "top5": [
+          1118,
+          1136,
+          317,
+          1114,
+          1075
+        ],
+        "recall": 0.0,
+        "rr": 0.0,
+        "direct_top1_ok": null
+      }
+    ],
+    "recall_at_5": 0.625,
+    "n_scored_rows": 8,
+    "unscored_rows": [
+      "gq-003"
+    ],
+    "hit_at_5": 0.625,
+    "mrr": 0.5625,
+    "direct_top1": 1.0,
+    "per_type_recall_at_5": {
+      "direct_no": 1.0,
+      "term": 1.0,
+      "colloquial": 0.0
+    }
+  },
+  "e2e": {
+    "rows": [
+      {
+        "id": "gq-001",
+        "qa_type": "direct_no",
+        "refused": false,
+        "steps": 2,
+        "cited": [
+          510
+        ],
+        "expected": [
+          510
+        ],
+        "mode": "mock"
+      },
+      {
+        "id": "gq-002",
+        "qa_type": "direct_no",
+        "refused": false,
+        "steps": 2,
+        "cited": [
+          510
+        ],
+        "expected": [
+          510
+        ],
+        "mode": "mock"
+      },
+      {
+        "id": "gq-003",
+        "qa_type": "direct_no_out_of_range",
+        "refused": true,
+        "steps": 1,
+        "cited": [],
+        "expected": [],
+        "mode": "mock"
+      },
+      {
+        "id": "gq-004",
+        "qa_type": "term",
+        "refused": false,
+        "steps": 2,
+        "cited": [
+          585
+        ],
+        "expected": [
+          585
+        ],
+        "mode": "mock"
+      },
+      {
+        "id": "gq-005",
+        "qa_type": "term",
+        "refused": false,
+        "steps": 2,
+        "cited": [
+          1240
+        ],
+        "expected": [
+          1254
+        ],
+        "mode": "mock"
+      },
+      {
+        "id": "gq-006",
+        "qa_type": "term",
+        "refused": false,
+        "steps": 2,
+        "cited": [
+          1217
+        ],
+        "expected": [
+          1217
+        ],
+        "mode": "mock"
+      },
+      {
+        "id": "gq-007",
+        "qa_type": "colloquial",
+        "refused": false,
+        "steps": 2,
+        "cited": [
+          358,
+          816,
+          938
+        ],
+        "expected": [
+          703
+        ],
+        "mode": "mock"
+      },
+      {
+        "id": "gq-008",
+        "qa_type": "colloquial",
+        "refused": false,
+        "steps": 2,
+        "cited": [
+          36,
+          24,
+          667
+        ],
+        "expected": [
+          1064
+        ],
+        "mode": "mock"
+      },
+      {
+        "id": "gq-009",
+        "qa_type": "colloquial",
+        "refused": false,
+        "steps": 2,
+        "cited": [
+          1118,
+          1136,
+          317
+        ],
+        "expected": [
+          19,
+          145
+        ],
+        "mode": "mock"
+      },
+      {
+        "id": "gq-010",
+        "qa_type": "out_of_scope",
+        "refused": true,
+        "steps": 1,
+        "cited": [],
+        "expected": [],
+        "mode": "mock"
+      },
+      {
+        "id": "gq-011",
+        "qa_type": "out_of_scope",
+        "refused": true,
+        "steps": 1,
+        "cited": [],
+        "expected": [],
+        "mode": "mock"
+      },
+      {
+        "id": "gq-012",
+        "qa_type": "out_of_scope",
+        "refused": true,
+        "steps": 0,
+        "cited": [],
+        "expected": [],
+        "mode": "mock"
+      }
+    ],
+    "oos_refusal_rate": 1.0,
+    "n_oos": 3,
+    "hallucination_count": 1,
+    "hallucination_detail": [
+      {
+        "id": "gq-007",
+        "no": 243,
+        "retrieved": [
+          76,
+          358,
+          816,
+          938,
+          949
+        ]
+      }
+    ],
+    "citation_correctness": 0.2857,
+    "bad_snippet_rows": [],
+    "disclaimer_missing": [],
+    "avg_steps": 1.583,
+    "p50_latency_ms": 2.51,
+    "p95_latency_ms": 5.57
+  },
+  "gates": [
+    {
+      "name": "recall@5 ≥ 0.70",
+      "value": 0.625,
+      "target": 0.7,
+      "pass": false
+    },
+    {
+      "name": "out_of_scope 拒答率 = 100%",
+      "value": 1.0,
+      "target": 1.0,
+      "pass": true
+    },
+    {
+      "name": "幻觉条号 = 0",
+      "value": 1,
+      "target": 0,
+      "pass": false
+    },
+    {
+      "name": "引用正确率 ≥ 0.80 (mock 口径)",
+      "value": 0.2857,
+      "target": 0.8,
+      "pass": false
+    }
+  ]
+}

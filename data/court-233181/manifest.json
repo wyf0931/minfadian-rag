@@ -1,0 +1,56 @@
+{
+  "dataset": "court-233181-minfadian",
+  "source_url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+  "source_site": "中华人民共和国最高人民法院 (court.gov.cn)",
+  "title": "中华人民共和国民法典",
+  "publisher_source": "新华网",
+  "published_at": "2020-06-01 22:20:13",
+  "collected_at": "2026-12-24T15:55:22Z",
+  "http_status": 200,
+  "selector": "div#container > div.detail（标题 .title / 元信息 .detail_mes / 正文 #zoom / 责编 .txt_etr）",
+  "deliverable": "processed/中华人民共和国民法典.md",
+  "format": "Markdown (YAML frontmatter + GFM 段落)",
+  "checks": {
+    "text_identical_to_source": true,
+    "char_count": 106991,
+    "paragraphs": 2403,
+    "article_count": 1260,
+    "missing_articles": [],
+    "html_residue": 0,
+    "encoding": "UTF-8"
+  },
+  "files": {
+    "raw/page.html": "原始抓取 HTML（375,644 bytes）",
+    "scripts/build_md.py": "提取 + 转 Markdown 脚本",
+    "scripts/verify.py": "内容一致性校验脚本"
+  },
+  "structured_layer": {
+    "dir": "structured/",
+    "generated_by": "scripts/build_structured.py",
+    "verified_by": "scripts/verify_structured.py",
+    "outputs": {
+      "articles.jsonl": 1260,
+      "chunks_article.jsonl": 1260,
+      "chunks_kuan.jsonl": 888,
+      "refs.jsonl": 65,
+      "catalog.json": 1,
+      "meta.json": 1,
+      "REPORT.md": 1
+    },
+    "structure": {
+      "part": 7,
+      "fuzhe": true,
+      "fenbian": 8,
+      "chapter": 84,
+      "section": 37,
+      "article": 1260,
+      "kuan": 1752,
+      "xiang": 374
+    },
+    "notes": [
+      "正文逐字未改写，仅切分+编号+关系抽取；verify_structured.py 逐条比对源 md 通过。",
+      "检索块条/款两种粒度择一入索引，勿混用。",
+      "version.currency_verified=false：颁布原文未与现行有效版本核验，见 structured/meta.json。"
+    ]
+  }
+}

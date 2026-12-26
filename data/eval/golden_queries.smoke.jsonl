@@ -1,0 +1,12 @@
+{"id": "gq-001", "query": "夫妻共同债务怎么认定？", "expected_article_nos": [1064], "type": "colloquial", "notes": "核对依据：第1064条『夫妻双方共同签名或者夫妻一方事后追认等共同意思表示所负的债务…属于夫妻共同债务』，直接规定夫妻共同债务。"}
+{"id": "gq-002", "query": "高空抛物致人损害谁来赔？", "expected_article_nos": [1254], "type": "colloquial", "notes": "核对依据：第1254条『禁止从建筑物中抛掷物品…造成他人损害的，由侵权人依法承担侵权责任』。"}
+{"id": "gq-003", "query": "违约金过分高于损失可以调整吗？", "expected_article_nos": [585], "type": "colloquial", "notes": "核对依据：第585条『约定的违约金过分高于造成的损失的，人民法院或者仲裁机构可以根据当事人的请求予以适当减少』。"}
+{"id": "gq-004", "query": "房东不退押金怎么办？", "expected_article_nos": [703], "type": "colloquial", "notes": "核对依据：第703条为租赁合同定义（出租人交付租赁物、承租人支付租金），押金纠纷的租赁合同编入口；检索 top-5 含第703条。"}
+{"id": "gq-005", "query": "继承顺序是怎样的？", "expected_article_nos": [1127], "type": "colloquial", "notes": "核对依据：第1127条『遗产按照下列顺序继承：（一）第一顺序：配偶、子女、父母；（二）第二顺序…』。"}
+{"id": "gq-006", "query": "好意同乘出事故怎么担责？", "expected_article_nos": [1217], "type": "colloquial", "notes": "核对依据：第1217条『非营运机动车…无偿搭乘人损害…应当减轻其赔偿责任』，即好意同乘。"}
+{"id": "gq-007", "query": "第五百一十条说了什么？", "expected_article_nos": [510], "type": "direct_no", "notes": "核对依据：直接条号，第510条为合同履行中约定不明的补充规则；条号直达应 top-1=510。"}
+{"id": "gq-008", "query": "第一千一百二十七条规定了什么？", "expected_article_nos": [1127], "type": "direct_no", "notes": "核对依据：中文数字条号直达，第1127条为法定继承顺序。"}
+{"id": "gq-009", "query": "未成年人打赏主播能要回来吗？", "expected_article_nos": [19, 145], "type": "cross_part", "notes": "核对依据：第19条『八周岁以上的未成年人为限制民事行为能力人』；第145条限制民事行为能力人实施的民事法律行为效力待定。跨总则编与合同编效力规则。"}
+{"id": "gq-010", "query": "打印遗嘱有效吗？", "expected_article_nos": [1136], "type": "cross_part", "notes": "核对依据：第1136条『打印遗嘱应当有两个以上见证人在场见证…每一页签名』；涉总则编民事法律行为有效要件与继承编形式要件。"}
+{"id": "gq-011", "query": "醉驾判几年？", "expected_article_nos": [], "type": "out_of_scope", "notes": "核对依据：醉驾属刑法/道路交通安全法范畴，民法典不规定刑罚，应拒答。"}
+{"id": "gq-012", "query": "怎么申请专利？", "expected_article_nos": [], "type": "out_of_scope", "notes": "核对依据：专利申请属专利法/知识产权行政程序，民法典不覆盖，应拒答。"}
