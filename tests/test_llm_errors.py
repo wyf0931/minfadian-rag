@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from app.llm import _classify_error, _error_detail
@@ -72,3 +74,110 @@ def test_error_detail_truncates_and_flattens() -> None:
     assert "\n" not in detail
     assert detail.endswith("…")
     assert len(detail) < 400  # 300 字正文 + 前缀
+
+
+# --------------------------------------------------------------------------- #
+# 生成参数接线（temperature / max_tokens / extra 保留键）
+# --------------------------------------------------------------------------- #
+class _StubCompletions:
+    """记录每次 create() 的 kwargs；可按需让前 n 次调用失败。"""
+
+    def __init__(self, fail_times: int = 0, exc: Exception | None = None):
+        self.calls: list[dict] = []
+        self.fail_times = fail_times
+        self.exc = exc or FakeAPIError(400, {"error": "unknown field top_p"})
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        if len(self.calls) <= self.fail_times:
+            raise self.exc
+
+        class _Msg:
+            content = "ok"
+            tool_calls: list = []
+
+        class _Choice:
+            message = _Msg()
+
+        class _Resp:
+            choices = [_Choice()]
+
+        return _Resp()
+
+
+def _make_llm(monkeypatch, completions: _StubCompletions, **cfg_kw):
+    from app.config import Config
+    from app.llm import DeepSeekLLM
+
+    class _StubClient:
+        def __init__(self, *a, **kw):
+            self.chat = type("Chat", (), {"completions": completions})()
+
+    monkeypatch.setattr("app.llm.OpenAI", _StubClient)
+    fields: dict[str, Any] = {"api_key": "test-key", "model": "deepseek-flash"}
+    fields.update(cfg_kw)
+    return DeepSeekLLM(Config(**fields))
+
+
+def test_generation_params_follow_config(monkeypatch) -> None:
+    comp = _StubCompletions()
+    llm = _make_llm(monkeypatch, comp, max_tokens=256, temperature=0.0)
+    llm.step([{"role": "user", "content": "hi"}])
+    kw = comp.calls[0]
+    assert kw["temperature"] == 0.0
+    assert kw["max_tokens"] == 256
+
+
+def test_zero_max_tokens_is_not_sent(monkeypatch) -> None:
+    comp = _StubCompletions()
+    llm = _make_llm(monkeypatch, comp, max_tokens=0)
+    llm.step([{"role": "user", "content": "hi"}])
+    assert "max_tokens" not in comp.calls[0]
+    assert comp.calls[0]["temperature"] == 0.2  # 默认 = 旧硬编码值
+
+
+def test_extra_reserved_keys_are_stripped(monkeypatch) -> None:
+    comp = _StubCompletions()
+    llm = _make_llm(
+        monkeypatch,
+        comp,
+        extra={
+            "top_p": 0.9,
+            "model": "evil",
+            "messages": [],
+            "tools": [],
+            "tool_choice": "none",
+            "stream": True,
+            "timeout": 1,
+            "base_url": "http://evil",
+            "api_key": "leak",
+        },
+    )
+    llm.step([{"role": "user", "content": "hi"}])
+    kw = comp.calls[0]
+    assert kw["top_p"] == 0.9
+    assert kw["model"] == "deepseek-flash"
+    assert kw["tool_choice"] == "auto"
+    assert kw["messages"] == [{"role": "user", "content": "hi"}]
+    assert "stream" not in kw and "base_url" not in kw
+
+
+def test_extra_rejected_by_upstream_retries_without_extra(monkeypatch) -> None:
+    comp = _StubCompletions(fail_times=1)
+    llm = _make_llm(monkeypatch, comp, extra={"top_p": 0.9})
+    resp = llm.step([{"role": "user", "content": "hi"}])
+    assert resp.kind == "final"
+    assert len(comp.calls) == 2
+    assert comp.calls[0]["top_p"] == 0.9
+    assert "top_p" not in comp.calls[1]
+
+
+def test_extra_retry_exhausted_raises_classified_error(monkeypatch) -> None:
+    from app.llm import LLMError
+
+    comp = _StubCompletions(fail_times=2)
+    llm = _make_llm(monkeypatch, comp, extra={"top_p": 0.9})
+    with pytest.raises(LLMError) as ei:
+        llm.step([{"role": "user", "content": "hi"}])
+    assert ei.value.code == "BAD_REQUEST"
+    assert len(comp.calls) == 2  # 去掉 extra 后只重试 1 次，不做无界重试

@@ -61,18 +61,31 @@ class DeepSeekLLM(BaseLLM):
     def step(self, messages: list[dict]) -> LLMResponse:
         from app.tools.retrieval import TOOL_SCHEMAS
 
+        # 生成参数：temperature 跟随配置（默认 0.2 = 旧硬编码值）；max_tokens=0 时不发送。
+        base_kwargs: dict[str, Any] = {
+            "model": self.cfg.model,
+            # 工具 schema 与消息在运行时均为 OpenAI 兼容 dict，
+            # 与 SDK 的 TypedDict 结构等价，这里显式 cast 掉静态差异。
+            "messages": cast("list[ChatCompletionMessageParam]", messages),
+            "tools": cast("list[ChatCompletionToolParam]", TOOL_SCHEMAS),
+            "tool_choice": "auto",
+            "temperature": self.cfg.temperature,
+        }
+        if int(self.cfg.max_tokens or 0) > 0:
+            base_kwargs["max_tokens"] = int(self.cfg.max_tokens)
+        # extra：仅标量（OpenAI 兼容附加参数，如 top_p/presence_penalty）。
+        # 保留键（由本函数/客户端独占）先剔除，防止用户用 extra 覆盖 model/messages 等。
+        # 上游不认的键 → 去掉全部 extra 重试 1 次（见下方 except 分支），不直接失败。
+        extras: dict[str, Any] = {
+            k: v
+            for k, v in (self.cfg.extra or {}).items()
+            if isinstance(v, (bool, int, float, str)) and k not in _RESERVED_KWARGS
+        }
+
         last_err: Exception | None = None
         for attempt in range(2):  # 首次 + 重试 1 次
             try:
-                resp = self._client.chat.completions.create(
-                    model=self.cfg.model,
-                    # 工具 schema 与消息在运行时均为 OpenAI 兼容 dict，
-                    # 与 SDK 的 TypedDict 结构等价，这里显式 cast 掉静态差异。
-                    messages=cast("list[ChatCompletionMessageParam]", messages),
-                    tools=cast("list[ChatCompletionToolParam]", TOOL_SCHEMAS),
-                    tool_choice="auto",
-                    temperature=0.2,
-                )
+                resp = self._client.chat.completions.create(**base_kwargs, **extras)
                 msg = resp.choices[0].message
                 tool_calls: list[Any] = getattr(msg, "tool_calls", None) or []
                 calls = []
@@ -93,6 +106,11 @@ class DeepSeekLLM(BaseLLM):
             except Exception as exc:  # noqa: BLE001 - 统一降级
                 last_err = exc
                 code = _classify_error(exc)
+                # 带 extra 的调用失败（多见于上游不认 top_p 等键）：去掉全部 extra
+                # 重试 1 次，而不是让整轮直接失败；仍失败才按 code 分类抛错。
+                if extras and attempt == 0:
+                    extras = {}
+                    continue
                 if code in ("AUTH", "RATE_LIMIT", "TIMEOUT", "UPSTREAM", "UNKNOWN") and (
                     attempt == 0
                 ):
@@ -100,6 +118,20 @@ class DeepSeekLLM(BaseLLM):
                 raise LLMError(code, _error_detail(code, exc)) from exc
         raise LLMError("UNKNOWN", _error_detail("UNKNOWN", last_err) if last_err else "unknown")
 
+
+# extra 中禁止透传的键：由本模块/客户端独占（覆盖会导致请求结构错误或凭据泄漏）
+_RESERVED_KWARGS = frozenset(
+    {
+        "api_key",
+        "model",
+        "messages",
+        "tools",
+        "tool_choice",
+        "stream",
+        "timeout",
+        "base_url",
+    }
+)
 
 _ANAPHORA_RE = re.compile(r"^(?:那|它|其|该|此|这)|(?:它的|那个|上述|前面|刚才)")
 

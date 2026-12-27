@@ -15,7 +15,8 @@ import re
 import uuid
 from dataclasses import dataclass, field
 
-from app import grounding
+from app import corpus, grounding
+from app.confidence import estimate as estimate_qa_confidence
 from app.config import Config, get_config, validate_backend
 from app.llm import BaseLLM, LLMError, get_llm
 from app.numeral import cn_to_int, extract_all_article_nos
@@ -389,6 +390,13 @@ def _build_citations(
     return out
 
 
+def _citation_score(scores: dict[int, float] | None, article_no: object) -> float | None:
+    """引用卡片用：按条号取本轮检索支持度（取不到就是 None，不编造）。"""
+    if not isinstance(scores, dict) or not isinstance(article_no, int):
+        return None
+    return scores.get(article_no)
+
+
 def _answer_dict(
     *,
     trace_id: str,
@@ -401,13 +409,43 @@ def _answer_dict(
     confidence: str = "high",
     declared_ids: list[int] | None = None,
     declared_status: str | None = None,
+    # 内部质检（启发式，见 app/confidence.py）所需的既有信号；默认值保持旧行为
+    weak: bool = False,
+    no_hit: bool = False,
+    direct_hit: bool = False,
+    top_score: float = 0.0,
+    coverage: float | None = None,
+    evidence_count: int = 0,
+    scores: dict[int, float] | None = None,
 ) -> dict:
+    final_citations = citations if not refused else []
+    # 仅新增字段，不改 confidence（"high"/"low"）语义与任何门禁判定
+    qa_confidence = estimate_qa_confidence(
+        refused=refused,
+        weak=weak,
+        no_hit=no_hit,
+        direct_hit=direct_hit,
+        top_score=top_score,
+        coverage=coverage,
+        citations=final_citations,
+        evidence_count=evidence_count,
+        declared_ids=declared_ids,
+        text_lookup=corpus.article_text,
+    )
+    citation_meta = [
+        {
+            "article_no": c.get("article_no"),
+            "rank": rank,
+            "score": _citation_score(scores, c.get("article_no")),
+        }
+        for rank, c in enumerate(final_citations, start=1)
+    ]
     return {
         "trace_id": trace_id,
         "mode": mode,
         "refused": refused,
         "answer_md": answer_md,
-        "citations": citations if not refused else [],
+        "citations": final_citations,
         "steps": steps,
         "disclaimer": True,
         "confidence": confidence,
@@ -415,6 +453,10 @@ def _answer_dict(
         # ADR-13：模型自声明引用（仅记账/评测统计，不作门禁）
         "declared_ids": declared_ids,
         "declared_status": declared_status,
+        # 内部质检分（启发式估算，非校准概率；见 app/confidence.py）
+        "qa_confidence": qa_confidence,
+        # 引用卡片的召回排名/支持度（与 citations 等长；不改 citations 元素字段）
+        "citation_meta": citation_meta,
     }
 
 
@@ -753,6 +795,14 @@ def run_turn(
             confidence=verdict.confidence if not final_refused else "high",
             declared_ids=declared_ids,
             declared_status=declared_status,
+            # 内部质检信号（仅展示，不参与任何门禁）
+            weak=weak,
+            no_hit=no_hit,
+            direct_hit=direct_hit,
+            top_score=retrieval_score,
+            coverage=top_coverage,
+            evidence_count=len(evidence),
+            scores={no: float(e.get("score", 0.0)) for no, e in evidence.items()},
         ),
         trace,
     )

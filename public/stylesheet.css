@@ -5,3 +5,92 @@ pre, code { white-space: pre-wrap; word-break: break-word; }
 @media (max-width: 420px) {
   .cl-message { font-size: 15px; }
 }
+
+/* ============================================================
+   法条小卡片：回答底部横向堆叠（可展开看全文，hover 抬升）
+   真实 DOM（chainlit 2.12 前端构建产物已核实）：
+     .inline-text                       ← cl.Text(display="inline") 的正文
+     外层 AccordionItem = div.border-b
+     AccordionTrigger  = div.flex > button（name 在这里）
+     分组容器          = div.flex.flex-col.gap-2（pKn）
+     消息级容器        = div.flex.flex-col.gap-4(.items-end)
+   注：浏览器内视觉渲染未验证，故保留无 :has 的兜底样式。
+   ============================================================ */
+
+/* 0) 兜底：容器选择器失效时，每张卡自身也是浅底卡片 */
+.inline-text {
+  font-size: 0.85rem;
+  line-height: 1.7;
+  max-height: 240px;
+  overflow-y: auto;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* 1) 卡片组：横向 flex-wrap（Accordion 根用 display:contents 让卡片成为直接子项） */
+div.flex.flex-col.gap-2:has(.inline-text),
+div.flex.flex-col.gap-2:has(> div > .inline-text) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.5rem;
+  width: 100%;
+}
+div.flex.flex-col.gap-2:has(.inline-text) > div {
+  display: contents;
+}
+
+/* 2) 单卡：圆角 + 边框 + 浅底 + 单卡 max-width */
+div.border-b:has(.inline-text),
+div.border-b:has(> div > div > button) {
+  flex: 1 1 240px;
+  max-width: 340px;
+  min-width: 0;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.75rem;
+  background: hsl(var(--card));
+  overflow: hidden;
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+/* 3) hover / 键盘聚焦：抬升 + 描边高亮（可点击展开详情） */
+div.border-b:has(.inline-text):hover,
+div.border-b:has(.inline-text):focus-within {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  border-color: hsl(var(--ring));
+}
+
+/* 4) 卡片标题与正文内边距（AccordionTrigger / AccordionContent） */
+div.border-b:has(.inline-text) > div > button {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: left;
+}
+div.border-b:has(.inline-text) .inline-text {
+  padding: 0 0.75rem 0.5rem;
+}
+
+/* 5) 不支持 :has 的旧浏览器：退回纵向堆叠，但卡片样式仍生效 */
+@supports not selector(:has(*)) {
+  .inline-text {
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.75rem;
+    background: hsl(var(--card));
+    padding: 0.5rem 0.75rem;
+    max-width: 100%;
+  }
+}
+
+/* 6) 移动端：单列不横向溢出 */
+@media (max-width: 640px) {
+  div.border-b:has(.inline-text) {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+  .inline-text {
+    max-height: 200px;
+    font-size: 0.82rem;
+  }
+}

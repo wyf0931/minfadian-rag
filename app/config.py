@@ -72,6 +72,9 @@ class Config:
     # 覆盖率仅用于重排，不再作为拒答开关；保留字段兼容旧配置
     min_relevance_coverage: float = 0.0
     db_path: Path = DEFAULT_DB_PATH
+    # 生成参数（与旧版硬编码值逐位一致：temperature=0.2、不传 max_tokens）
+    max_tokens: int = 0  # 补全上限；0 = 不发送该参数
+    temperature: float = 0.2
     max_input_tokens: int = 8000
     extra: dict = field(default_factory=dict)
 
@@ -106,6 +109,8 @@ class Config:
             min_relevance_coverage=_env_float("REFUSE_MIN_COVERAGE", 0.0),
             db_path=db_path,
             max_input_tokens=_env_int("MAX_INPUT_TOKENS", 8000),
+            max_tokens=_env_int("MAX_TOKENS", 0),
+            temperature=_env_float("TEMPERATURE", 0.2),
         )
 
 

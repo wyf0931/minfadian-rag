@@ -7,6 +7,9 @@ app/                    # 应用代码
   config.py  numeral.py  text.py  corpus.py  index.py
   lexicon.py            # 民事法律词表/意图信号（拒答域外、口语归一）
   scoring.py            # 支持度打分：rel_ratio/abs_floor → ok/weak/no_hit 三态（ADR-10）
+  confidence.py         # 内部质检分（启发式 heuristic_v1，非校准概率；不改任何门禁）
+  present.py            # 展示层纯函数：引用卡片 / 质检脚注（不 import chainlit，可单测）
+  settings.py           # UI 运行时配置：校验/0600 落盘/覆盖 Config（优先级 > .env）
   llm.py  grounding.py  agent.py  ui.py
   tools/retrieval.py    # 3 个检索工具 + Retriever Protocol
 scripts/
@@ -21,8 +24,9 @@ data/
   eval/dev_queries_v2.jsonl      # 默认评测集（36 条真口语）；dev_queries.jsonl 为 v1
   eval/golden_queries.smoke.jsonl
   eval/eval_report_<date>.json
-.chainlit/config.toml   # Chainlit 配置
-public/stylesheet.css   # 移动端可读性样式
+.chainlit/config.toml   # Chainlit 配置（设置面板停靠右上角 sidebar）
+public/stylesheet.css   # 移动端可读性样式 + 引用卡片/质检脚注样式
+.omatelier/ui_settings.json  # UI 运行时配置（0600，已 gitignore；见 §2.2）
 .env.example            # 环境变量模板（无密钥）
 .env                    # 本机真实凭据（600 权限、已被 .gitignore 覆盖；**勿提交**）
 ```
@@ -83,6 +87,26 @@ kill $(cat .probe_qa/live_ui.pid)
 ```
 
 - `.env` 的加载逻辑在 `app/config.py::_load_dotenv`：**只在环境变量不存在时回填**，因此 `DEEPSEEK_API_KEY=""`（空串）会**压过** `.env`，用于强制 Mock 演练。
+
+### 2.2 UI 内运行时配置（优先级高于 `.env`）
+
+页面右上角 ⚙️ **settings**（`cl.ChatSettings`，`.chainlit/config.toml` 里
+`chat_settings_location = "sidebar"`）可在**不重启进程**的前提下改配置：
+
+| 字段 | 作用 | 说明 |
+|---|---|---|
+| `base_url` / `api_key` / `model` | 切换 provider/模型 | `api_key` 留空 = 沿用现有配置或文件值（**永不回填明文**） |
+| `max_input_tokens` | 单轮 prompt 预算 | 2000–32000，超出夹取并告警 |
+| `max_tokens` | 补全上限 | 0–8192；**0 = 不发送该参数**（保持旧行为） |
+| `temperature` | 采样温度 | 0–1，默认 `0.2`（= 旧硬编码值） |
+| `extra_json` | 附加参数（`{"top_p": 0.9}`） | **仅标量值**；保留键被剔除；上游拒绝时自动去掉 extra 重试 1 次 |
+
+- **优先级**：UI 运行时配置 > 环境变量/`.env`。空字段**不覆盖**（所以留空 = 不改），`0`/`0.0` 是有效值（会覆盖）。
+- **落盘**：`<repo>/.omatelier/ui_settings.json`，目录 `0700`、文件 `0600`，写入为「tmp → `os.replace`」原子替换；`.omatelier/` 已 gitignore。
+- **清除**：删除该文件，或在 Python 里 `from app.settings import clear_runtime_settings; clear_runtime_settings()`；每次「新建对话」都会重新从磁盘叠加。
+- **校验**：非法 `base_url` / 非法 JSON / 非标量 extra 一律**拒绝保存**并提示原因（不崩、不改当前会话配置）；区间外的数值夹取并告警。
+- **安全红线**：界面/日志/摘要只允许 `mask_key()` 的 `len=N tail ****` 形式，**不打印 key 明文，也不打印任何前缀**；文件内明文 key 只存在于本机 0600 文件，不进入任何被跟踪文件。
+- 实现：`app/settings.py`（纯函数、无 chainlit 依赖，见 `tests/test_runtime_settings.py`）；`app/llm.py` 读取 `cfg.max_tokens` / `cfg.temperature` / `cfg.extra`。
 - 有效性问题：key 轮换/失效表现为 `401 / invalid api key`（见 §4）。
 - 演示用凭据可为开发态借用凭据（非项目配额）；正式发布前须换为项目可控 key 并做用量监控。
 
@@ -101,13 +125,15 @@ kill $(cat .probe_qa/live_ui.pid)
 | `REFUSE_THRESHOLD` | `0.0` | 旧的 BM25 绝对下限。⚠️ **仅作故障演练入口，不参与判定**：默认 0 = 关闭，已不驱动拒答（QD-02 演练仍用它，故保留而非删除） |
 | `REFUSE_MIN_COVERAGE` | `0.0` | 旧的查询词覆盖率下限。⚠️ **仅作故障演练入口，不参与判定**：默认 0 = 关闭，现仅作展示/重排字段 |
 | `MAX_INPUT_TOKENS` | `8000` | 单轮 prompt 预算（超出从旧消息起裁剪，并在 trace 记 `truncated=true`） |
+| `MAX_TOKENS` | `0` | 补全上限；`0` = **不发送** `max_tokens`（与旧行为逐位一致）。UI 设置里可覆盖（0–8192） |
+| `TEMPERATURE` | `0.2` | 采样温度（旧版硬编码 0.2，提为配置后默认值不变）；UI 设置里可覆盖（0–1） |
 | `DB_PATH` | `data/index/minfadian.db` | 索引路径（相对仓库根目录） |
 
 > 复制 `.env.example` 为 `.env` 后填写（放在**仓库根**，权限 `600`）。**切勿把真实 key 提交到版本库**；程序不打印 key。
 >
 > ⚠️ **口径警告**：调 `REFUSE_THRESHOLD` / `REFUSE_MIN_COVERAGE` **不会**改变拒答行为——二者只是故障演练/回归入口（`tests/test_regressions.py::test_qd24_high_threshold_makes_eval_fail` 用拉高阈值来演练"必须失败"）。真正的相关性判定在 **`app/scoring.py::score_query`（`app/scoring.py:235-237`）**：`no_hit = 候选为空 or top < ABS_FLOOR(0.03) or top < REL_RATIO(1.35) × 候选集平均支持度`。另有代码常量 `confident_floor = 0.10`（`app/scoring.py:51`）判 `weak`（低置信作答、不硬拒答），**无对应环境变量**，要改只能改代码。
 >
-> **口径自证（I-03 收口，2026-12-25）**：上表各项默认值已逐项对照代码——`app/config.py::Config.from_env`（`DEEPSEEK_API_KEY` L96、`DEEPSEEK_BASE_URL` L97、`DEEPSEEK_MODEL` L99、`RETRIEVER_BACKEND` L100、`MAX_AGENT_STEPS` L101、`TOP_K` L102、`REL_RATIO` L103、`ABS_FLOOR` L104、`REFUSE_THRESHOLD` L105、`REFUSE_MIN_COVERAGE` L106、`MAX_INPUT_TOKENS` L108；`DB_PATH` 解析见 L91–L94，默认值 `config.py::DEFAULT_DB_PATH`）。
+> **口径自证（I-03 收口，2026-12-25）**：上表各项默认值已逐项对照代码——`app/config.py::Config.from_env`（`DEEPSEEK_API_KEY` L96、`DEEPSEEK_BASE_URL` L97、`DEEPSEEK_MODEL` L99、`RETRIEVER_BACKEND` L100、`MAX_AGENT_STEPS` L101、`TOP_K` L102、`REL_RATIO` L103、`ABS_FLOOR` L104、`REFUSE_THRESHOLD` L105、`REFUSE_MIN_COVERAGE` L106、`MAX_INPUT_TOKENS` L111、`MAX_TOKENS` L112、`TEMPERATURE` L113；`DB_PATH` 解析见 L91–L94，默认值 `config.py::DEFAULT_DB_PATH`）。新增的 `MAX_TOKENS`/`TEMPERATURE` 仅影响生成参数，**不参与任何门禁判定**；UI 运行时配置（§2.2）可覆盖二者。
 
 ## 4. 常见故障
 

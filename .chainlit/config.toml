@@ -128,10 +128,11 @@ name = "民法典条文咨询助手"
 # default_sidebar_state = "open"  # Options: "open", "closed", "hidden"
 
 # Chat settings display location: "message_composer" (default) or "sidebar" (header)
-# chat_settings_location = "message_composer"
+# 本项目：设置入口放页面右上角 header 侧（settings icon + 侧边面板）
+chat_settings_location = "sidebar"
 
 # Default state of chat settings sidebar when location is "sidebar"
-# default_chat_settings_open = false
+default_chat_settings_open = false
 
 # Whether to prompt user confirmation on clicking 'New Chat'
 confirm_new_chat = true
