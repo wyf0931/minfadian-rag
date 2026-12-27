@@ -35,13 +35,29 @@ def test_constants_are_documented_ones() -> None:
 
 
 def test_weights_are_recomputable() -> None:
-    """满分链式：直达命中 + 无引用 → 状态 1.0、证据 1.0、可核验 0.0 → 80 分。"""
-    out = estimate(direct_hit=True, top_score=0.0, citations=[])
+    """满分链式：直达命中 + 可核验引用 → 状态/证据/可核验三项全 1.0 → 100 分。"""
+    out = estimate(
+        direct_hit=True,
+        top_score=0.0,
+        citations=_citations("甲乙"),
+        text_lookup=_lookup({100: "甲乙丙"}),
+    )
     assert out["components"]["status"] == 1.0
     assert out["components"]["evidence"] == 1.0
-    assert out["components"]["verifiability"] == 0.0
-    assert out["score"] == round(100 * (0.45 * 1.0 + 0.35 * 1.0 + 0.20 * 0.0))
+    assert out["components"]["verifiability"] == 1.0
+    assert out["score"] == round(100 * (0.45 * 1.0 + 0.35 * 1.0 + 0.20 * 1.0))
     assert out["band"] == "high" and out["label"] == "高"
+
+
+def test_weights_are_recomputable_without_citations() -> None:
+    """零引用（QA_SMOKE_R4 O-2）：证据项归零，即使 direct_hit 也不得进 high。"""
+    out = estimate(direct_hit=True, top_score=0.0, citations=[])
+    assert out["components"]["status"] == 1.0
+    assert out["components"]["evidence"] == 0.0
+    assert out["components"]["evidence_raw"] == 1.0
+    assert out["components"]["verifiability"] == 0.0
+    assert out["score"] == 39  # 原始 45 → 按 no_citation 上限 39（<40 必落 low）
+    assert out["band"] == "low"
 
 
 def test_refused_is_low_and_capped() -> None:
@@ -76,27 +92,34 @@ def test_weak_or_no_hit_capped_at_60(flag: str) -> None:
 
 
 def test_evidence_monotonic_in_top_score() -> None:
+    """证据项随 top_score 单调不减（零引用时看 evidence_raw，总分被 39 上限压平）。"""
+    raws = [
+        estimate(top_score=t, citations=[])["components"]["evidence_raw"]
+        for t in (0.0, 0.03, 0.075, 0.15, 0.30, 1.0)
+    ]
+    assert raws == sorted(raws), raws
+    assert raws[0] < raws[-1]
     scores = [
         estimate(top_score=t, citations=[])["score"]
         for t in (0.0, 0.03, 0.075, 0.15, 0.30, 1.0)
     ]
     assert scores == sorted(scores), scores
-    assert scores[0] < scores[-1]
+    assert max(scores) <= 40  # 零引用一律 ≤40
 
 
 def test_evidence_normalization_saturates() -> None:
-    low = estimate(top_score=0.075, citations=[])["components"]["evidence"]
-    high = estimate(top_score=EVIDENCE_FULL, citations=[])["components"]["evidence"]
-    sat = estimate(top_score=1.0, citations=[])["components"]["evidence"]
+    low = estimate(top_score=0.075, citations=[])["components"]["evidence_raw"]
+    high = estimate(top_score=EVIDENCE_FULL, citations=[])["components"]["evidence_raw"]
+    sat = estimate(top_score=1.0, citations=[])["components"]["evidence_raw"]
     assert low == pytest.approx(0.5)
     assert high == pytest.approx(1.0)
     assert sat == 1.0
 
 
 def test_coverage_enters_evidence_with_documented_weight() -> None:
-    no_cov = estimate(top_score=0.15, coverage=None, citations=[])["components"]["evidence"]
-    zero_cov = estimate(top_score=0.15, coverage=0.0, citations=[])["components"]["evidence"]
-    full_cov = estimate(top_score=0.15, coverage=1.0, citations=[])["components"]["evidence"]
+    no_cov = estimate(top_score=0.15, coverage=None, citations=[])["components"]["evidence_raw"]
+    zero_cov = estimate(top_score=0.15, coverage=0.0, citations=[])["components"]["evidence_raw"]
+    full_cov = estimate(top_score=0.15, coverage=1.0, citations=[])["components"]["evidence_raw"]
     assert no_cov == 1.0
     assert zero_cov == pytest.approx(0.8)
     assert full_cov == pytest.approx(1.0)

@@ -19,17 +19,24 @@
                   = min(1, top_score / 0.15)   otherwise
                     # 0.15 是「满分支持度」参考点（≈ABS_FLOOR 0.03 的 5 倍）；
                     # top_score 有界 0–1，故该项单调不减且恒在 [0,1]
-    evidence      = evidence_norm                                    if coverage is None
+    evidence_raw  = evidence_norm                                    if coverage is None
                   = 0.8 * evidence_norm + 0.2 * clamp(coverage,0,1)  otherwise
+    evidence      = 0.0    if「作答且零引用」（见下）
+                  = evidence_raw  otherwise
     verifiability = 1.0                       if refused（无引用可核，status 已归零，不二次扣分）
                   = verified_citations / citations_total   （作答且有引用）
                   = 0.0                       （作答但无引用 —— 不可核验）
 
     score = round(100 * (0.45*status + 0.35*evidence + 0.20*verifiability))
 
+    # 「作答且零引用」（citations 为空且非拒答，QA_SMOKE_R4 O-2）：
+    # 证据不可核验 ⇒ 证据项按缺失处理（evidence 归零），且总分上限 39，
+    # 保证落在 low 档（<40），不会出现「零引用却显示中/高信心」。
+
     # 上限（单调性/语义保护）
     refused → score = min(score, 25)      # 不给「高置信的拒答」
     weak/no_hit → score = min(score, 60)  # 弱证据不得进入 high 档
+    作答且零引用 → score = min(score, 39)  # 无引用可核验，不得进入 medium/high
 
     band: score >= 70 → high；40–69 → medium；< 40 → low
 
@@ -52,7 +59,9 @@ ABS_FLOOR = 0.03
 EVIDENCE_FULL = 0.15
 
 WEIGHTS = {"status": 0.45, "evidence": 0.35, "verifiability": 0.20}
-CAPS = {"refused": 25, "weak": 60}
+# 「作答且零引用」的上限取 39 而非 40：40 落在 medium 档下沿，
+# 只有 <40 才能保证 band=low（QA_SMOKE_R4 O-2：零引用不得显示中/高信心）。
+CAPS = {"refused": 25, "weak": 60, "no_citation": 39}
 BANDS: tuple[tuple[int, str, str], ...] = (
     (70, "high", "高"),
     (40, "medium", "中"),
@@ -164,6 +173,7 @@ def estimate(
 
     # ③ 引用可核验率
     verified, total = verify_citations(citations, text_lookup)
+    no_citation_answer = (not refused) and total == 0
     if refused:
         verifiability = 1.0
         notes.append("拒答无引用：可核验项不额外扣分（状态分已归零）")
@@ -174,9 +184,18 @@ def estimate(
         verifiability = verified / total
         notes.append(f"引用可核验 {verified}/{total}（snippet 可在语料原文定位）")
 
+    # ④ 作答但零引用：证据项按缺失处理（QA_SMOKE_R4 O-2）
+    evidence_used = evidence
+    if no_citation_answer:
+        evidence_used = 0.0
+        notes.append(
+            "作答但零引用（citations 为空）：证据项按缺失处理记 0，"
+            f"总分上限 {CAPS['no_citation']}（<40 必落 low 档）"
+        )
+
     raw = (
         WEIGHTS["status"] * status
-        + WEIGHTS["evidence"] * evidence
+        + WEIGHTS["evidence"] * evidence_used
         + WEIGHTS["verifiability"] * verifiability
     )
     score = int(round(100 * _clamp01(raw)))
@@ -186,6 +205,8 @@ def estimate(
         cap = CAPS["refused"]
     elif weak or no_hit:
         cap = CAPS["weak"]
+    elif no_citation_answer:
+        cap = CAPS["no_citation"]
     if cap is not None and score > cap:
         notes.append(f"总分按上限夹取到 {cap}")
         score = cap
@@ -199,12 +220,15 @@ def estimate(
         "label": label,
         "components": {
             "status": round(status, 4),
-            "evidence": round(evidence, 4),
+            "evidence": round(evidence_used, 4),
+            # 原始证据项（未因「零引用」归零，便于复算/排查）
+            "evidence_raw": round(evidence, 4),
             "verifiability": round(verifiability, 4),
             "top_score": round(top, 4),
             "coverage": (None if coverage is None else round(_clamp01(_to_float(coverage)), 4)),
             "citations_total": total,
             "citations_verified": verified,
+            "no_citation_answer": bool(no_citation_answer),
             "evidence_count": int(evidence_count or 0),
             "declared_ids": list(declared_ids or []),
         },
