@@ -273,7 +273,8 @@ def b9_secrets() -> None:
         "私密绝对路径": re.compile(r"/Users/[A-Za-z0-9._-]+/"),
     }
     skip = {".venv", "_build", "_loinstall", ".uvcache", ".git", "__pycache__",
-            ".ruff_cache", ".pytest_cache", ".probe_qa", ".chainlit", ".files", ".subagent_test"}
+            ".ruff_cache", ".pytest_cache", ".probe_qa", ".chainlit", ".files",
+            ".subagent_test", ".omatelier", ".qa_tmp"}
     hits = {k: [] for k in pats}
     for path in ROOT.rglob("*"):
         if not path.is_file() or any(part in skip for part in path.relative_to(ROOT).parts):
@@ -291,8 +292,11 @@ def b9_secrets() -> None:
     flat = {k: v for k, v in hits.items() if v}
     record("B9-a 全仓无密钥/私密路径泄漏", not flat, f"命中={flat}")
     gi = (ROOT / ".gitignore").read_text(encoding="utf-8")
-    record("B9-b .env 被 .gitignore 覆盖且未落盘", ".env" in gi and not (ROOT / ".env").exists(),
-           f"gitignore 含 .env={'.env' in gi} 工作区存在 .env={(ROOT / '.env').exists()}")
+    # `.env` 是允许存在的本机凭据（600 权限、被 gitignore 覆盖），但**不得被 git 跟踪**。
+    tracked = subprocess.run(["git", "ls-files", "--error-unmatch", ".env"],
+                             cwd=ROOT, capture_output=True, text=True).returncode == 0
+    record("B9-b .env 被 .gitignore 覆盖且未被 git 跟踪", ".env" in gi and not tracked,
+           f"gitignore 含 .env={'.env' in gi} git 跟踪 .env={tracked}")
     ex = (ROOT / ".env.example").read_text(encoding="utf-8")
     record("B9-c .env.example 中 key 为空占位",
            bool(re.search(r"^DEEPSEEK_API_KEY=\s*$", ex, re.M)),

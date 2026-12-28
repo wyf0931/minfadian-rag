@@ -20,6 +20,13 @@ scripts/
   qa_ui.py              # 真浏览器 UI 断言（390px 无溢出/状态条/免责唯一/引用卡展开）
   qa_ui_css_guard.py    # stylesheet.css 选择器命中护栏：每条规则至少在某个取样态命中 > 0（A-14）
 tests/                  # pytest（离线、无网络）
+docs/                   # 分层文档（索引 docs/README.md）
+  architecture/         # ARCHITECTURE.md + GRAPH_AUDIT / DECISION / PROBE
+  evaluation/           # METRIC_DECISION / EVAL_METRIC_V2 / GATE_CALIBRATION / EVAL_REPORT
+  guides/               # HANDBOOK.md / DEMO.md
+  product/              # USER_STORIES / UX_AUDIT / UI_SPEC_UX_FIX
+  quality/              # QA_REPORT / QA_SMOKE_R4 / P0P1_* / BUDGET_PAIRING_FIX
+  project/              # PROGRESS / PM_BRIEFING / FINOPS_REPORT（过程记录）
 data/
   court-233181/structured/   # 语料源（articles/chunks/refs/catalog/meta）
   index/minfadian.db         # 生成的索引；已随仓库提供以便开箱即跑，可用 python scripts/build_index.py 幂等重建
@@ -36,6 +43,8 @@ chainlit.md             # **故意留空**（0 字节）：Chainlit 只在不存
 .omatelier/ui_settings.json  # UI 运行时配置（0600，已 gitignore；见 §2.2）
 .env.example            # 环境变量模板（无密钥）
 .env                    # 本机真实凭据（600 权限、已被 .gitignore 覆盖；**勿提交**）
+pyproject.toml          # 项目元数据 + pytest / ruff 统一配置
+.github/workflows/ci.yml # CI：lint → 离线单测 → 索引重建 → Mock 冒烟
 ```
 
 ## 2. 一条命令：建索引 / 跑 UI / 跑评测 / 跑测试
@@ -231,6 +240,7 @@ pkill -f 'chainlit run app/ui.py.*8024'
 | `MAX_INPUT_TOKENS` | `8000` | 单轮 prompt 预算（超出从旧消息起裁剪，并在 trace 记 `truncated=true`） |
 | `MAX_TOKENS` | `0` | 补全上限；`0` = **不发送** `max_tokens`（与旧行为逐位一致）。UI 设置里可覆盖（0–8192） |
 | `TEMPERATURE` | `0.2` | 采样温度（旧版硬编码 0.2，提为配置后默认值不变）；UI 设置里可覆盖（0–1） |
+| `LLM_STREAM` | `1` | 真流式开关（`1/true/yes/on` 开，`0/false/no/off` 关）；流式失败自动回退非流式。仅影响呈现，不参与门禁/评测口径 |
 | `DB_PATH` | `data/index/minfadian.db` | 索引路径（相对仓库根目录） |
 | `UI_DEBUG` | （空 = 关） | `1/true/yes/on` → **新会话默认开启诊断层**（Steps / 质检明细 / ⚙️ 设置面板）；会话内 `/debug` 可覆盖。见 §2.3 |
 

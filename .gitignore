@@ -1,9 +1,8 @@
 # ============================================================
-# 民法典条文咨询助手 / minfadian-rag
-# 发布闸门：本文件决定哪些文件可以进入公开仓库
+# minfadian-rag — release gate: what may enter the public repo
 # ============================================================
 
-# ---------- 密钥与本地环境（严禁入库）----------
+# ---------- Secrets & local environment (never commit) ----------
 .env
 .env.*
 !.env.example
@@ -13,47 +12,34 @@
 .venv-*/
 venv/
 
-# ---------- Python 产物 ----------
+# ---------- Python artifacts ----------
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
 *.egg-info/
 build/
 dist/
 
-# ---------- 缓存与临时 ----------
+# ---------- Caches & OS noise ----------
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
 .cache/
 jieba.cache
+.DS_Store
 
-# ---------- 团队内部过程产物（含日志/私有路径，不入库）----------
+# ---------- Local runtime state & QA scratch ----------
+.omatelier/
 .probe_qa/
 .qa_tmp/
-.research/
-.omatelier/
 .files/
 .subagent_test/
-_build/
-_loinstall/
 .uvcache/
 .chainlit/translations/*
-# 例外：项目级中文文案覆盖（页脚/输入框；无任何密钥，需随仓库分发）
+# Exception: project-level Chinese copy overrides (no secrets, must ship)
 !.chainlit/translations/zh-CN.json
 
-# ---------- 与本项目无关的个人/调研文件 ----------
-JTBD*
-jtbd-demand-analysis*
-Agent_Harness_*
-SenseNova_*
-2.7分算不算赢*
-榆中天庆*
-base64.html
-data/gb-standards/
-
-# ---------- 说明 ----------
-# 以下内容**故意入库**，用于保证项目开箱可跑、可复现：
-#   data/court-233181/          语料源（raw/processed/structured + 处理脚本）
-#   data/index/minfadian.db     FTS5 索引（1.7MB，保证 clone 后免建索引即可运行）
-#   data/eval/*.jsonl           评测集（dev/holdout/smoke）
+# ---------- Note ----------
+# Intentionally tracked for reproducible, out-of-the-box runs:
+#   data/court-233181/          corpus source + structured artifacts
+#   data/index/minfadian.db     prebuilt FTS5 index (~1.7 MB)
+#   data/eval/*.jsonl           frozen evaluation datasets

@@ -2,6 +2,9 @@
 
 > **一句话**：只依据《中华人民共和国民法典》1260 条原文作答的 Agentic RAG 助手 —— 口语问题 → 强制术语改写 → 多步检索 → 确定性校验 → 可核验的条文引用。
 
+[![CI](https://github.com/wyf0931/minfadian-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/wyf0931/minfadian-rag/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 `Python 3.11+` · `Chainlit 单页 UI` · `SQLite FTS5 / BM25` · `DeepSeek（OpenAI 兼容）` · `无 API key 也可跑（Mock）` · `MIT License`
 
 ---
@@ -52,7 +55,7 @@ python scripts/smoke_cli.py "醉驾判几年"          # 域外问题，应拒�
 
 > `.env` 只从**仓库根目录**读取（`app/config.py::_load_dotenv`，仅回填不存在的环境变量）。
 > 注意：`DEEPSEEK_API_KEY=""`（空串）会**压过** `.env`，可用于强制演练 Mock。
-> 更多环境变量、故障排查见 **[HANDBOOK.md](HANDBOOK.md)**。
+> 更多环境变量、故障排查见 **[docs/guides/HANDBOOK.md](docs/guides/HANDBOOK.md)**。
 
 ---
 
@@ -68,7 +71,7 @@ python scripts/smoke_cli.py "醉驾判几年"          # 域外问题，应拒�
 
 ### 为什么废弃 `recall@5 ≥ 0.70` 硬门禁
 
-一句话：**它无推导来源、数学不可达、n=9 无统计功效、且与用户可见结果错位** —— 详见 **[METRIC_DECISION.md](METRIC_DECISION.md)**（DEC-11）。
+一句话：**它无推导来源、数学不可达、n=9 无统计功效、且与用户可见结果错位** —— 详见 **[docs/evaluation/METRIC_DECISION.md](docs/evaluation/METRIC_DECISION.md)**（DEC-11）。
 
 | 理由 | 证据 |
 |---|---|
@@ -81,7 +84,7 @@ python scripts/smoke_cli.py "醉驾判几年"          # 域外问题，应拒�
 
 **L1 门禁形式**：`n ≥ 30` 时点估计 **≥ 0.90**；`n < 30`（当前留出集 n=9）默认**只报不判**（advisory，不阻断退出码），需要强制阻断时置 `L1_SMALL_N_BLOCKING=1`（口径为 Wilson 95% 下界 ≥ 0.60，n=9 时≈要求近乎全中）。数值均为 `[Hypothesis]`，由 QA 实测后回填（见 `scripts/eval_metrics.py`、`EVAL_METRIC_V2.md`）。
 
-> **文档间数字冲突时以 `METRIC_DECISION.md` 为准**；历史快照（含旧门禁结论）见 `DEMO.md` 顶部横幅。
+> **文档间数字冲突时以 `METRIC_DECISION.md` 为准**；历史快照（含旧门禁结论）见 `docs/guides/DEMO.md` 顶部横幅。
 
 ---
 
@@ -94,15 +97,18 @@ python scripts/smoke_cli.py "醉驾判几年"          # 域外问题，应拒�
 | `app/scoring.py` | 支持度打分与三态判定（`ok` / `weak` / `no_hit`，ADR-09 / ADR-10） |
 | `app/grounding.py` | 确定性校验层（G-01~G-04，纯函数，无 IO 副作用） |
 | `scripts/` | `build_index.py`（建索引）/ `smoke_cli.py`（无 UI 冒烟）/ `eval.py`（黄金集评测）/ `eval_metrics.py`（**指标 SSOT**）等 |
-| `tests/` | pytest 离线套件（13 个测试文件，无网络） |
+| `tests/` | pytest 离线套件（19 个测试文件，无网络） |
 | `data/court-233181/` | 语料源与结构化产物：`raw/` `processed/` `structured/` `scripts/` |
 | `data/index/minfadian.db` | 预建 FTS5 索引（约 1.7 MB，**已随仓库提供**，可用 `python scripts/build_index.py` 幂等重建） |
 | `data/eval/*.jsonl` | 评测集（`dev_queries.jsonl` v1 / `dev_queries_v2.jsonl` 默认 36 条 / `golden_queries.smoke.jsonl` / `golden_queries.holdout.jsonl`） |
 | `.chainlit/config.toml` | Chainlit 配置（`language=zh-CN`、上传关闭、`cot=tool_call`、`custom_js`） |
 | `.chainlit/translations/zh-CN.json` | 项目级中文文案覆盖（页脚 `chat.watermark` / 输入框 `chat.input.placeholder`） |
-| `public/stylesheet.css` | 移动端可读性样式 |
-| `public/custom.js` | 外壳补丁：首屏标题+一行说明、`<html lang="zh-CN">`、`aria-label`、API Key 输入框密码化 |
+| `public/stylesheet.css` | 语义主题令牌（墨蓝，浅色/深色）+ 组件样式；每条选择器有命中护栏 |
+| `public/custom.js` | 外壳补丁：首屏标题+一行说明、`<html lang="zh-CN">`、`aria-label`、状态/引用卡打标与交互 |
 | `chainlit.md` | **故意留空（0 字节）**：内容已并入首屏；空文件使 header「说明」按钮不再渲染 |
+| `docs/` | 分层文档：`architecture/`、`evaluation/`、`guides/`、`product/`、`quality/`、`project/`（索引见 [docs/README.md](docs/README.md)） |
+| `pyproject.toml` | 项目元数据 + 统一的 pytest / ruff 配置 |
+| `.github/workflows/ci.yml` | CI：lint → 离线单测 → 索引重建 → Mock 冒烟 |
 | `.env.example` | 环境变量模板（**无密钥**） |
 
 ---
@@ -131,16 +137,19 @@ python scripts/build_index.py                   # 重建索引（幂等，原子
 
 | 文档 | 内容 |
 |---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | 架构总览、ADR-01~ADR-13、数据流、关键权衡与已知局限 |
-| [HANDBOOK.md](HANDBOOK.md) | 上手手册：目录结构、全部命令、环境变量清单、故障排查 |
-| [USER_STORIES.md](USER_STORIES.md) | 用户故事与验收标准（含 G-01~G-06 硬门禁、冻结契约） |
-| [METRIC_DECISION.md](METRIC_DECISION.md) | **DEC-11 指标裁决（口径 SSOT）**：L0/L1/L2 三层与反作弊红线 |
-| [EVAL_METRIC_V2.md](EVAL_METRIC_V2.md) | 评测指标重构的可执行口径：计分细则、功效分析、实测数字 |
-| [GATE_CALIBRATION.md](GATE_CALIBRATION.md) | `recall@5 ≥ 0.70` 的溯源、统计可判定性、k 曲线与天花板 |
-| [EVAL_REPORT.md](EVAL_REPORT.md) | 黄金集与门禁评测（Round 1/2，Mock 口径） |
-| [QA_REPORT.md](QA_REPORT.md) | 独立验收报告（Builder ≠ Verifier）与缺陷清单 |
-| [PROGRESS.md](PROGRESS.md) | 交付台账（单写入，逐项附证据与复跑命令） |
-| [DEMO.md](DEMO.md) | 3 分钟内测演示脚本（**历史快照**，含过期门禁结论，见文首横幅） |
+| [docs/README.md](docs/README.md) | 文档总索引（按架构 / 评测 / 指南 / 产品 / 质量 / 项目记录分组） |
+| [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) | 架构总览、ADR-01~ADR-13、数据流、关键权衡与已知局限 |
+| [HANDBOOK.md](docs/guides/HANDBOOK.md) | 上手手册：目录结构、全部命令、环境变量清单、故障排查 |
+| [USER_STORIES.md](docs/product/USER_STORIES.md) | 用户故事与验收标准（含 G-01~G-06 硬门禁、冻结契约） |
+| [METRIC_DECISION.md](docs/evaluation/METRIC_DECISION.md) | **DEC-11 指标裁决（口径 SSOT）**：L0/L1/L2 三层与反作弊红线 |
+| [EVAL_METRIC_V2.md](docs/evaluation/EVAL_METRIC_V2.md) | 评测指标重构的可执行口径：计分细则、功效分析、实测数字 |
+| [GATE_CALIBRATION.md](docs/evaluation/GATE_CALIBRATION.md) | `recall@5 ≥ 0.70` 的溯源、统计可判定性、k 曲线与天花板 |
+| [EVAL_REPORT.md](docs/evaluation/EVAL_REPORT.md) | 黄金集与门禁评测（Round 1/2，Mock 口径） |
+| [QA_REPORT.md](docs/quality/QA_REPORT.md) | 独立验收报告（Builder ≠ Verifier）与缺陷清单 |
+| [PROGRESS.md](docs/project/PROGRESS.md) | 交付台账（单写入，逐项附证据与复跑命令） |
+| [DEMO.md](docs/guides/DEMO.md) | 3 分钟内测演示脚本（**历史快照**，含过期门禁结论，见文首横幅） |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献指南与提交前检查 |
+| [SECURITY.md](SECURITY.md) | 安全模型与漏洞报告方式 |
 
 ---
 
