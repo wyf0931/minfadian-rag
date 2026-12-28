@@ -13,12 +13,14 @@ from __future__ import annotations
 import json
 import re
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Any
 
 from app import corpus, grounding
 from app.confidence import estimate as estimate_qa_confidence
 from app.config import Config, get_config, validate_backend
-from app.llm import BaseLLM, LLMError, get_llm
+from app.llm import BaseLLM, LLMError, LLMResponse, get_llm
 from app.numeral import cn_to_int, extract_all_article_nos
 from app.tools.retrieval import dispatch_tool, search_articles
 
@@ -177,6 +179,41 @@ class TurnTrace:
 
 def _new_trace_id() -> str:
     return "t-" + uuid.uuid4().hex[:12]
+
+
+# R1：阶段进度回调（UI 映射为用户友好中文文案；None = 零行为，CLI/eval/测试逐位不变）
+ProgressCallback = Callable[[dict], None]
+# R2：真流式增量回调（追加语义；只接收最终回答的 content 片段）
+DeltaCallback = Callable[[str], None]
+
+
+def _emit_progress(on_progress: ProgressCallback | None, phase: str, **fields: Any) -> None:
+    """发送一个阶段事件。``on_progress=None`` 时什么都不做；回调异常绝不打断问答。
+
+    事件只带**用户可理解**的语义字段（如 ``count`` = 第几次检索），不放 query / 分数 /
+    工具原始入参，避免阶段文案泄漏内部符号。
+    """
+    if on_progress is None:
+        return
+    event: dict = {"phase": phase}
+    event.update({k: v for k, v in fields.items() if v is not None})
+    try:
+        on_progress(event)
+    except Exception:  # noqa: BLE001 - 进度展示失败不影响回答
+        pass
+
+
+def _llm_step(
+    llm: BaseLLM, messages: list[dict], on_delta: DeltaCallback | None
+) -> LLMResponse:
+    """单步 LLM 调用：``on_delta`` 非空且模型实现 ``step_stream`` 时走真流式。
+
+    既有假模型（测试里的 FakeLLM）只实现 ``step``，因此默认路径与引入流式前逐位一致。
+    """
+    stream_step = getattr(llm, "step_stream", None)
+    if on_delta is not None and callable(stream_step):
+        return stream_step(messages, on_delta=on_delta)
+    return llm.step(messages)
 
 
 def _truncate(content: str) -> tuple[str, bool]:
@@ -466,14 +503,24 @@ def run_turn(
     session: Session | None = None,
     cfg: Config | None = None,
     llm: BaseLLM | None = None,
+    on_progress: ProgressCallback | None = None,
+    on_delta: DeltaCallback | None = None,
 ) -> tuple[dict, TurnTrace]:
-    """执行一轮问答，返回 (Answer dict, TurnTrace)。"""
+    """执行一轮问答，返回 (Answer dict, TurnTrace)。
+
+    ``on_progress``：阶段事件回调（可选，默认 None = 零行为）；事件形如
+    ``{"phase": "search", "count": 2}``，阶段取值见 ``app.present.PROGRESS_TEXTS``。
+
+    ``on_delta``：最终回答的 token 流式回调（可选，默认 None = 完全不流式）。
+    工具调用步骤不会产生任何 delta；流式失败时自动回退非流式，不向调用方抛错。
+    """
     cfg = cfg or get_config()
     validate_backend(cfg)  # QD-09：不支持的检索后端在首次调用即显式报错
     session = session or Session()
     llm = llm or get_llm(cfg)
     trace_id = _new_trace_id()
     trace = TurnTrace()
+    _emit_progress(on_progress, "start")
 
     # 无上文时的指代式追问：请用户补充完整问题（ADR-10 §边界）
     if not session.history and grounding.detect_dangling_reference(query):
@@ -519,6 +566,8 @@ def run_turn(
                     "direct_hit": False,
                 }
             )
+        if scope.mixed:
+            _emit_progress(on_progress, "search", count=1)
         answer_md = grounding.build_refusal(scope.reason, related=related)
         session.history.append({"role": "user", "content": query})
         session.history.append({"role": "assistant", "content": answer_md})
@@ -556,13 +605,18 @@ def run_turn(
 
     for step in range(1, step_limit + 1):
         messages = _enforce_budget(messages, cfg.max_input_tokens, trace)
+        _emit_progress(on_progress, "thinking")
         try:
-            resp = llm.step(messages)
+            resp = _llm_step(llm, messages, on_delta)
         except LLMError as exc:
             # 上游故障：降级为检索结果直出
             degrade_error = {"code": exc.code, "message": exc.message}
+            _emit_progress(on_progress, "degraded")
             answer_md = _degraded_answer(evidence, exc)
             break
+        if resp.stream_fallback:
+            # 流式中途失败 → 已回退非流式，界面提示「正在重新组织回答」（不抛错）
+            _emit_progress(on_progress, "retry")
 
         if resp.kind == "tool" and resp.tool_calls:
             assistant_msg: dict = {
@@ -700,6 +754,12 @@ def run_turn(
                         "direct_hit": direct_hit,
                     }
                 )
+                if tc["name"] == "search_articles":
+                    _emit_progress(on_progress, "search", count=search_calls)
+                elif tc["name"] == "get_article":
+                    _emit_progress(on_progress, "article")
+                elif tc["name"] == "list_structure":
+                    _emit_progress(on_progress, "structure")
             continue
 
         # final
@@ -753,6 +813,7 @@ def run_turn(
             declared_ids=declared_ids,  # ADR-13：新增一路证据，不改主判据
         )
 
+    _emit_progress(on_progress, "validate")
     verdict = _check(answer_md, citations)
 
     # 一次自动重写（仅当非 G-02 拒答时）
@@ -761,13 +822,17 @@ def run_turn(
             rewrite_msgs = list(messages) + [
                 {"role": "user", "content": grounding.rebuild_instruction(verdict.violations)}
             ]
-            resp2 = llm.step(rewrite_msgs)
+            _emit_progress(on_progress, "rewrite")
+            resp2 = _llm_step(llm, rewrite_msgs, on_delta)
+            if resp2.stream_fallback:
+                _emit_progress(on_progress, "retry")
             if resp2.kind == "final" and resp2.content:
                 # 重写输出同样走一次解析（新声明覆盖旧声明）
                 declared_ids, declared_status, answer_md = parse_declared_citations(resp2.content)
                 trace.declared_ids = declared_ids
                 trace.declared_status = declared_status
                 citations = _build_citations(answer_md, evidence, declared_ids)
+                _emit_progress(on_progress, "validate")
                 verdict = _check(answer_md, citations)
         except LLMError:
             pass

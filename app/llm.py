@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, cast
 
@@ -35,22 +36,39 @@ class LLMError(Exception):
         super().__init__(message)
 
 
+# 流式增量回调：只接收「已确定可以给用户看」的 content 片段（追加语义）。
+DeltaCallback = Callable[[str], None]
+
+
 @dataclass
 class LLMResponse:
     kind: str  # "tool" | "final"
     content: str = ""
     tool_calls: list[dict] = field(default_factory=list)  # [{id,name,args}]
+    # 流式尝试失败后已回退到非流式（调用方据此提示「正在重新组织回答」，不向用户抛错）
+    stream_fallback: bool = False
 
 
 class BaseLLM:
     mode = "live"
+    # 是否支持真流式（子类置 True 并提供 step_stream）
+    supports_stream = False
 
-    def step(self, messages: list[dict]) -> LLMResponse:  # pragma: no cover - 接口
+    def step(
+        self, messages: list[dict], *, on_delta: DeltaCallback | None = None
+    ) -> LLMResponse:  # pragma: no cover - 接口
         raise NotImplementedError
+
+    def step_stream(
+        self, messages: list[dict], *, on_delta: DeltaCallback | None = None
+    ) -> LLMResponse:
+        """默认不支持流式：忽略回调，退回非流式（行为与 ``step`` 逐位一致）。"""
+        return self.step(messages)
 
 
 class DeepSeekLLM(BaseLLM):
     mode = "live"
+    supports_stream = True
 
     def __init__(self, cfg: Config):
         if OpenAI is None:
@@ -58,7 +76,36 @@ class DeepSeekLLM(BaseLLM):
         self.cfg = cfg
         self._client = OpenAI(api_key=cfg.api_key, base_url=cfg.base_url, timeout=30.0)
 
-    def step(self, messages: list[dict]) -> LLMResponse:
+    # ------------------------------------------------------------------ #
+    # 入口：有 on_delta 且 LLM_STREAM 开启时先试真流式，失败静默回退非流式
+    # ------------------------------------------------------------------ #
+    def step(
+        self, messages: list[dict], *, on_delta: DeltaCallback | None = None
+    ) -> LLMResponse:
+        base_kwargs = self._base_kwargs(messages)
+        extras = self._extras()
+        fallback = False
+        if on_delta is not None and bool(getattr(self.cfg, "llm_stream", True)):
+            streamed = self._try_stream(base_kwargs, extras, on_delta)
+            if streamed is not None:
+                return streamed
+            # 首包失败 / provider 不认 stream / 中途断流 → 非流式兜底（用户无感）
+            fallback = True
+        resp = self._complete(base_kwargs, extras)
+        if fallback:
+            resp.stream_fallback = True
+        return resp
+
+    def step_stream(
+        self, messages: list[dict], *, on_delta: DeltaCallback | None = None
+    ) -> LLMResponse:
+        """agent 侧流式入口（等价于 ``step(..., on_delta=...)``）。"""
+        return self.step(messages, on_delta=on_delta)
+
+    # ------------------------------------------------------------------ #
+    # 请求参数（流式/非流式共用；与引入流式前逐位一致）
+    # ------------------------------------------------------------------ #
+    def _base_kwargs(self, messages: list[dict]) -> dict[str, Any]:
         from app.tools.retrieval import TOOL_SCHEMAS
 
         # 生成参数：temperature 跟随配置（默认 0.2 = 旧硬编码值）；max_tokens=0 时不发送。
@@ -73,15 +120,22 @@ class DeepSeekLLM(BaseLLM):
         }
         if int(self.cfg.max_tokens or 0) > 0:
             base_kwargs["max_tokens"] = int(self.cfg.max_tokens)
-        # extra：仅标量（OpenAI 兼容附加参数，如 top_p/presence_penalty）。
-        # 保留键（由本函数/客户端独占）先剔除，防止用户用 extra 覆盖 model/messages 等。
-        # 上游不认的键 → 去掉全部 extra 重试 1 次（见下方 except 分支），不直接失败。
-        extras: dict[str, Any] = {
+        return base_kwargs
+
+    def _extras(self) -> dict[str, Any]:
+        """extra：仅标量（OpenAI 兼容附加参数，如 top_p/presence_penalty）。
+
+        保留键（由本模块/客户端独占）先剔除，防止用户用 extra 覆盖 model/messages/stream 等。
+        上游不认的键 → 去掉全部 extra 重试 1 次（见 ``_complete`` 的 except 分支），不直接失败。
+        """
+        return {
             k: v
             for k, v in (self.cfg.extra or {}).items()
             if isinstance(v, (bool, int, float, str)) and k not in _RESERVED_KWARGS
         }
 
+    def _complete(self, base_kwargs: dict[str, Any], extras: dict[str, Any]) -> LLMResponse:
+        """非流式补全（保留原有错误分类 + 重试语义）。"""
         last_err: Exception | None = None
         for attempt in range(2):  # 首次 + 重试 1 次
             try:
@@ -118,6 +172,105 @@ class DeepSeekLLM(BaseLLM):
                 raise LLMError(code, _error_detail(code, exc)) from exc
         raise LLMError("UNKNOWN", _error_detail("UNKNOWN", last_err) if last_err else "unknown")
 
+    # ------------------------------------------------------------------ #
+    # 真流式（SSE）：content delta 回调给用户，tool_call delta 只累加不显示
+    # ------------------------------------------------------------------ #
+    def _try_stream(
+        self, base_kwargs: dict[str, Any], extras: dict[str, Any], on_delta: DeltaCallback
+    ) -> LLMResponse | None:
+        """流式尝试；任何异常都返回 None（调用方回退非流式，不向用户抛错）。"""
+        try:
+            return self._stream(base_kwargs, extras, on_delta)
+        except Exception:  # noqa: BLE001 - 流式失败一律回退，错误分类交给 _complete
+            return None
+
+    def _stream(
+        self, base_kwargs: dict[str, Any], extras: dict[str, Any], on_delta: DeltaCallback
+    ) -> LLMResponse:
+        stream = self._client.chat.completions.create(**base_kwargs, **extras, stream=True)
+        content_parts: list[str] = []
+        calls: dict[int, dict] = {}
+        # 首包压一拍再放行：模型若在正文之后改调工具，最多只漏出 1 个 content 片段
+        # （UI 收尾会用 answer_view 覆盖整条消息，因此任何泄漏都不会留在最终回答里）。
+        held = ""
+        committed = False
+        tool_seen = False
+        try:
+            for chunk in stream:
+                choices = getattr(chunk, "choices", None) or []
+                if not choices:
+                    continue
+                delta = getattr(choices[0], "delta", None)
+                if delta is None:
+                    continue
+                tool_deltas = getattr(delta, "tool_calls", None) or []
+                if tool_deltas:
+                    tool_seen = True
+                    held = ""  # 工具调用步骤不向用户输出任何 content delta
+                    _accumulate_tool_deltas(calls, tool_deltas)
+                text = getattr(delta, "content", None)
+                if not text or tool_seen:
+                    continue
+                content_parts.append(text)
+                if committed:
+                    on_delta(text)
+                elif held:
+                    on_delta(held + text)
+                    held = ""
+                    committed = True
+                else:
+                    held = text
+        finally:
+            close = getattr(stream, "close", None)
+            if callable(close):
+                try:
+                    close()
+                except Exception:  # noqa: BLE001 - 关闭流失败不影响结果
+                    pass
+        if calls:
+            return LLMResponse(kind="tool", tool_calls=_finalize_tool_calls(calls))
+        if held:  # 很短的最终回答：一次性交给 UI
+            on_delta(held)
+        return LLMResponse(kind="final", content="".join(content_parts))
+
+
+def _accumulate_tool_deltas(acc: dict[int, dict], deltas: list[Any]) -> None:
+    """把流式 tool_call 片段（id / name / arguments 分片）拼成完整调用。"""
+    for pos, tc in enumerate(deltas):
+        idx = getattr(tc, "index", None)
+        if not isinstance(idx, int) or idx < 0:
+            idx = pos
+        slot = acc.setdefault(idx, {"id": "", "name": "", "args": ""})
+        tc_id = getattr(tc, "id", None)
+        if tc_id:
+            slot["id"] = str(tc_id)
+        fn = getattr(tc, "function", None)
+        if fn is None:  # custom tool call 无 function 子对象
+            continue
+        name = getattr(fn, "name", None)
+        if name:
+            slot["name"] += str(name)
+        args = getattr(fn, "arguments", None)
+        if args:
+            slot["args"] += str(args)
+
+
+def _finalize_tool_calls(acc: dict[int, dict]) -> list[dict]:
+    out: list[dict] = []
+    for idx in sorted(acc):
+        slot = acc[idx]
+        name = (slot.get("name") or "").strip()
+        if not name:
+            continue
+        out.append(
+            {
+                "id": slot.get("id") or f"call-{idx}",
+                "name": name,
+                "args": _safe_json(slot.get("args") or ""),
+            }
+        )
+    return out
+
 
 # extra 中禁止透传的键：由本模块/客户端独占（覆盖会导致请求结构错误或凭据泄漏）
 _RESERVED_KWARGS = frozenset(
@@ -148,6 +301,9 @@ def _is_followup(query: str) -> bool:
 
 class MockLLM(BaseLLM):
     """无 key 降级：脚本化地真实调用工具，返回模板化摘要。
+
+    不支持真流式（``supports_stream=False`` 且不实现 ``step_stream``）：UI 侧仍会展示
+    阶段 loading 文案，最终答案一次性覆盖整条消息（R6：Mock 下无真流式可接受）。
 
     额外做一层**轻量指代消解**（QD-15，仅 Mock）：若本轮是「那它的例外呢？」这类
     追问，则把上一轮用户问题拼到检索词前，避免 mock 因无 LLM 改写而必然拒答。

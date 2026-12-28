@@ -44,6 +44,21 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
+def _env_bool(name: str, default: bool) -> bool:
+    """布尔开关：1/true/yes/on 为真，0/false/no/off/空为假；无法识别时取默认值。"""
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    val = raw.strip().lower()
+    if val == "":
+        return default
+    if val in {"1", "true", "yes", "on"}:
+        return True
+    if val in {"0", "false", "no", "off"}:
+        return False
+    return default
+
+
 def _env_float(name: str, default: float) -> float:
     raw = os.getenv(name)
     if raw is None or raw.strip() == "":
@@ -75,6 +90,9 @@ class Config:
     # 生成参数（与旧版硬编码值逐位一致：temperature=0.2、不传 max_tokens）
     max_tokens: int = 0  # 补全上限；0 = 不发送该参数
     temperature: float = 0.2
+    # 真流式开关（R5）：默认开；provider 不支持 stream 或流式失败时自动回退非流式。
+    # 仅影响「生成过程如何呈现」，不参与任何门禁/阈值/评测口径。
+    llm_stream: bool = True
     max_input_tokens: int = 8000
     extra: dict = field(default_factory=dict)
 
@@ -111,6 +129,7 @@ class Config:
             max_input_tokens=_env_int("MAX_INPUT_TOKENS", 8000),
             max_tokens=_env_int("MAX_TOKENS", 0),
             temperature=_env_float("TEMPERATURE", 0.2),
+            llm_stream=_env_bool("LLM_STREAM", True),
         )
 
 

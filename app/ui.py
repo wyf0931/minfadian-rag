@@ -15,10 +15,16 @@
   temperature / extra_json。优先级：UI 运行时配置 > 环境变量/.env。
 - 免责声明的合规口径唯一来源是 `app.grounding.disclaimer_text()`；用户层只渲染其精简版
   （`app.present.disclaimer_line`），单条回答「不构成法律意见」出现 1 次（F-02）。
+- 等待体验（R1/R2）：`run_turn` 仍在 worker 线程跑，通过 `on_progress`（阶段）与
+  `on_delta`（token）把事件投递到事件循环里**同一条** assistant 消息：先显示
+  「⏳ 正在…（省略号动效）」，进入生成阶段后逐 token 追加；返回后用 `answer_view` 的
+  渲染结果统一覆盖（grounding 可能拒答/重写，流式文本只作过程展示）。
 """
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import json
 import os
 import sys
@@ -259,6 +265,90 @@ async def on_message(message: cl.Message) -> None:
     await _respond(text)
 
 
+# 阶段 loading 的省略号节拍（秒）：只驱动**纯文本**动效，不引入新的 DOM/CSS 依赖。
+_LOADING_TICK_SECONDS = 0.7
+
+
+class _TurnUI:
+    """把 worker 线程投递的进度/流式事件渲染到同一条 assistant 消息上。
+
+    单写者约定：只有本对象（运行在事件循环里）碰 `msg`；worker 线程只往 `asyncio.Queue`
+    投递事件，因此不存在跨线程竞态。
+    """
+
+    def __init__(self, msg: cl.Message) -> None:
+        self.msg = msg
+        self.phase_text = ""
+        self._dots = 0
+        self.streaming = False  # 正文 token 是否已开始输出
+        self._filter = present.CitationFenceFilter()
+
+    def loading_text(self) -> str:
+        if not self.phase_text:
+            return ""
+        return f"{self.phase_text}{'…' * max(1, self._dots)}"
+
+    async def progress(self, event: dict) -> None:
+        """阶段切换：更新同一条消息的 loading 文案（正文已开始流式后不再覆盖）。"""
+        text = present.progress_text(event)
+        if not text:
+            return
+        self.phase_text = text
+        if self.streaming:
+            return
+        self._dots = 1
+        self.msg.content = self.loading_text()
+        await self.msg.update()
+
+    async def tick(self) -> None:
+        """省略号动效：load 期间让界面始终在动（无 CSS、无新选择器）。"""
+        if self.streaming or not self.phase_text:
+            return
+        self._dots = self._dots % 3 + 1
+        self.msg.content = self.loading_text()
+        await self.msg.update()
+
+    async def delta(self, chunk: str) -> None:
+        """token 流：围栏块（```citations）在到达用户之前就被过滤掉（R4）。"""
+        visible = self._filter.feed(chunk)
+        if not visible:
+            return
+        if not self.streaming:
+            self.streaming = True
+            self.msg.content = ""  # 清掉 loading 文案，正文从空开始
+        await self.msg.stream_token(visible)
+
+
+async def _pump_turn(queue: asyncio.Queue[tuple[str, object]], ui: _TurnUI) -> None:
+    """事件循环侧消费者：处理进度/流式事件，空闲时推进省略号动效。"""
+    while True:
+        try:
+            kind, payload = await asyncio.wait_for(queue.get(), timeout=_LOADING_TICK_SECONDS)
+        except TimeoutError:
+            await ui.tick()
+            continue
+        if kind == "delta":
+            await ui.delta(str(payload))
+        else:
+            await ui.progress(payload if isinstance(payload, dict) else {})
+
+
+async def _drain_turn(
+    queue: asyncio.Queue[tuple[str, object]], ui: _TurnUI, pump: asyncio.Task[None]
+) -> None:
+    """`run_turn` 返回后追平最后一小段事件，再停掉消费者（避免丢尾包/重复渲染）。"""
+    await asyncio.sleep(0)  # 让 call_soon_threadsafe 排队的回调先跑完
+    while not queue.empty():
+        kind, payload = queue.get_nowait()
+        if kind == "delta":
+            await ui.delta(str(payload))
+        else:
+            await ui.progress(payload if isinstance(payload, dict) else {})
+    pump.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await pump
+
+
 async def _respond(text: str) -> None:
     """执行一轮问答并渲染（`on_message` 与 Action 回调共用同一条链路）。"""
     session: Session = cl.user_session.get("session") or Session()
@@ -268,13 +358,40 @@ async def _respond(text: str) -> None:
     msg = cl.Message(content="")
     await msg.send()
 
+    # R3：run_turn 仍跑在 worker 线程（cl.make_async）；回调必须跨线程安全地回到事件循环，
+    # 这里用「call_soon_threadsafe 投递 + 事件循环内单写者消费」的方式，避免竞态与阻塞。
+    loop = asyncio.get_running_loop()
+    queue: asyncio.Queue[tuple[str, object]] = asyncio.Queue()
+    ui = _TurnUI(msg)
+
+    def on_progress(event: dict) -> None:
+        loop.call_soon_threadsafe(queue.put_nowait, ("progress", event))
+
+    def on_delta(chunk: str) -> None:
+        if chunk:
+            loop.call_soon_threadsafe(queue.put_nowait, ("delta", chunk))
+
+    pump = asyncio.create_task(_pump_turn(queue, ui))
+    answer: dict | None = None
+    trace = None
+    failure: Exception | None = None
     try:
-        answer, trace = await cl.make_async(run_turn)(text, session=session, cfg=cfg)
-    except FileNotFoundError:
-        await cl.Message(content="索引不存在，请先运行 `python scripts/build_index.py`。").send()
-        return
-    except Exception as exc:  # noqa: BLE001
-        await cl.Message(content=f"处理失败：{type(exc).__name__}。请点击重试。").send()
+        answer, trace = await cl.make_async(run_turn)(
+            text, session=session, cfg=cfg, on_progress=on_progress, on_delta=on_delta
+        )
+    except Exception as exc:  # noqa: BLE001 - 统一在下方给出用户可读提示
+        failure = exc
+    finally:
+        await _drain_turn(queue, ui, pump)
+
+    if failure is not None or answer is None:
+        if isinstance(failure, FileNotFoundError):
+            await cl.Message(
+                content="索引不存在，请先运行 `python scripts/build_index.py`。"
+            ).send()
+        else:
+            name = type(failure).__name__ if failure is not None else "Unknown"
+            await cl.Message(content=f"处理失败：{name}。请点击重试。").send()
         return
 
     # 展示层：状态条（仅异常）→ 正文 → 三档可信度 → 一行禁忌；
@@ -290,9 +407,8 @@ async def _respond(text: str) -> None:
     )
     final_md = view["content"]
 
-    for i in range(0, len(final_md), 8):
-        await msg.stream_token(final_md[i : i + 8])
-
+    # 收尾覆盖（**必需**）：grounding 可能重写、拒答或换成低置信模板，界面一律以
+    # answer_view 的最终渲染为准——流式过程中出现的任何文本（含被过滤前的片段）都被覆盖。
     msg.content = final_md
     # UI_SPEC §2.8：反馈 / 换个说法 / 追问（≤ 2）——随 update 一并下发
     msg.actions = _build_actions(view["actions"])

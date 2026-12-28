@@ -90,6 +90,25 @@ STARTERS: tuple[tuple[str, str], ...] = (
     ("被邻居的狗咬了能要求赔偿吗", "被邻居家的狗咬伤了，可以要求赔偿吗？"),
 )
 
+# R1：RAG 阶段 loading 文案（单一事实源）。
+# 约束（与用户层同口径）：**不含**工具名 / 文件名 / 分数 / 支持度 / 步数 / 内部符号；
+# 末尾省略号由 UI 逐拍追加（纯文本动效，不新增 DOM/CSS 依赖）。
+PROGRESS_TEXTS: dict[str, str] = {
+    "start": "⏳ 正在理解你的问题",
+    "thinking": "⏳ 正在组织回答",
+    "search": "⏳ 正在检索《民法典》相关条文",
+    "search_more": "⏳ 正在继续检索、比对相关条文",
+    "article": "⏳ 正在核对条文原文",
+    "structure": "⏳ 正在查阅《民法典》目录",
+    "validate": "⏳ 正在核对条文原文与引用",
+    "rewrite": "⏳ 正在重新组织回答",
+    "retry": "⏳ 正在重新组织回答",
+    "degraded": "⏳ 生成模型暂不可用，正在改用检索结果",
+}
+
+# 引用围栏块关键字（与 app.agent 的 ```citations 同口径）
+CITATION_FENCE_WORD = "citations"
+
 # 内部符号护栏（UX_AUDIT.md §7.3-2，非 debug 输出必须命中 0）
 INTERNAL_SYMBOL_PATTERN = r"trace:|\.jsonl|calibrated|basis=|coverage=|支持度 \d|search_articles|get_article|\d+\s*/\s*100"
 _INTERNAL_SYMBOL_RE = re.compile(INTERNAL_SYMBOL_PATTERN)
@@ -125,6 +144,24 @@ def _truncate(text: str, limit: int) -> str:
     if limit > 0 and len(text) > limit:
         return text[:limit].rstrip() + "…（已截断）"
     return text
+
+
+def progress_text(event: dict | None) -> str:
+    """进度事件 → 用户可见阶段文案；未知事件返回空串（UI 据此忽略）。
+
+    ``search`` 事件带 ``count``（第几次检索）：首次「正在检索…」，之后「正在继续检索…」，
+    只表达节奏，不暴露检索次数等内部口径。
+    """
+    if not isinstance(event, dict):
+        return ""
+    phase = str(event.get("phase") or "")
+    if phase == "search":
+        try:
+            count = int(event.get("count") or 1)
+        except (TypeError, ValueError):
+            count = 1
+        return PROGRESS_TEXTS["search"] if count <= 1 else PROGRESS_TEXTS["search_more"]
+    return PROGRESS_TEXTS.get(phase, "")
 
 
 def find_internal_symbols(text: str) -> list[str]:
@@ -450,6 +487,93 @@ def scrub_internal_markers(body: str) -> str:
     # 去掉因删除行而多出的空行（保留段落分隔）
     body = re.sub(r"\n{3,}", "\n\n", body)
     return body.strip()
+
+
+def _backtick_tail(text: str) -> str:
+    """返回 text 末尾「可能属于未收完的围栏标记」的反引号（最多 2 个）。"""
+    tail = ""
+    for ch in reversed(text[-2:]):
+        if ch != "`":
+            break
+        tail = ch + tail
+    return tail
+
+
+def _fence_kind(rest: str) -> str:
+    """判断 ``` 之后的信息串：``citations`` / ``other``（照常显示）/ ``unknown``（需更多字符）。"""
+    if not rest:
+        return "unknown"
+    line_end = rest.find("\n")
+    line = (rest if line_end < 0 else rest[:line_end]).strip().lower()
+    if line == CITATION_FENCE_WORD:
+        return "citations"
+    if line_end < 0 and CITATION_FENCE_WORD.startswith(line):
+        return "unknown"  # 信息串还在路上（如 ```cit）
+    return "other"
+
+
+class CitationFenceFilter:
+    """流式文本过滤器：把末尾 ```citations 围栏块挡在用户可见文本之外（R4）。
+
+    与 ``app.agent.parse_declared_citations`` 同口径（同一个围栏标记）：围栏块及其内部
+    JSON 一律不输出给用户；其它代码围栏（如 ```python）原样输出；`` ``` `` 被拆在多个
+    delta 里也能正确识别（末尾 1–2 个反引号先缓存）。纯对象，不 import chainlit，可单测。
+    """
+
+    def __init__(self) -> None:
+        self._buf = ""
+        self._in_fence = False
+
+    def feed(self, delta: str) -> str:
+        """吃进一段 delta，返回**此刻可以安全显示**的文本（追加语义）。"""
+        if not delta:
+            return ""
+        self._buf += delta
+        out: list[str] = []
+        while True:
+            if self._in_fence:
+                idx = self._buf.find("```")
+                if idx < 0:
+                    self._buf = _backtick_tail(self._buf)
+                    return "".join(out)
+                self._buf = self._buf[idx + 3 :]
+                self._in_fence = False
+                if self._buf.startswith("\n"):
+                    self._buf = self._buf[1:]
+                continue
+            idx = self._buf.find("```")
+            if idx < 0:
+                keep = _backtick_tail(self._buf)
+                if keep:
+                    out.append(self._buf[: len(self._buf) - len(keep)])
+                    self._buf = keep
+                else:
+                    out.append(self._buf)
+                    self._buf = ""
+                return "".join(out)
+            head, rest = self._buf[:idx], self._buf[idx + 3 :]
+            kind = _fence_kind(rest)
+            if kind == "unknown":
+                out.append(head)
+                self._buf = self._buf[idx:]
+                return "".join(out)
+            if kind == "other":
+                out.append(head + "```")
+                self._buf = rest
+                continue
+            # citations：丢弃围栏行，进入吞掉状态
+            out.append(head)
+            nl = rest.find("\n")
+            self._in_fence = True
+            self._buf = "" if nl < 0 else rest[nl + 1 :]
+
+    def flush(self) -> str:
+        """收尾：未闭合的围栏块整体丢弃，其余余量返回。"""
+        if self._in_fence:
+            self._buf = ""
+            return ""
+        out, self._buf = self._buf, ""
+        return out
 
 
 def _with_single_disclaimer(body: str, promulgated_at: str | None = None) -> str:
