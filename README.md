@@ -98,9 +98,11 @@ python scripts/smoke_cli.py "醉驾判几年"          # 域外问题，应拒�
 | `data/court-233181/` | 语料源与结构化产物：`raw/` `processed/` `structured/` `scripts/` |
 | `data/index/minfadian.db` | 预建 FTS5 索引（约 1.7 MB，**已随仓库提供**，可用 `python scripts/build_index.py` 幂等重建） |
 | `data/eval/*.jsonl` | 评测集（`dev_queries.jsonl` v1 / `dev_queries_v2.jsonl` 默认 36 条 / `golden_queries.smoke.jsonl` / `golden_queries.holdout.jsonl`） |
-| `.chainlit/config.toml` | Chainlit 配置 |
+| `.chainlit/config.toml` | Chainlit 配置（`language=zh-CN`、上传关闭、`cot=tool_call`、`custom_js`） |
+| `.chainlit/translations/zh-CN.json` | 项目级中文文案覆盖（页脚 `chat.watermark` / 输入框 `chat.input.placeholder`） |
 | `public/stylesheet.css` | 移动端可读性样式 |
-| `chainlit.md` | UI 欢迎页文案 |
+| `public/custom.js` | 外壳补丁：首屏标题+一行说明、`<html lang="zh-CN">`、`aria-label`、API Key 输入框密码化 |
+| `chainlit.md` | **故意留空（0 字节）**：内容已并入首屏；空文件使 header「说明」按钮不再渲染 |
 | `.env.example` | 环境变量模板（**无密钥**） |
 
 ---

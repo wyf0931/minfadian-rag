@@ -1,0 +1,354 @@
+{
+  "date": "2026-12-27",
+  "mode": "live",
+  "golden": "golden_queries.smoke.jsonl",
+  "golden_path": "data/eval/golden_queries.smoke.jsonl",
+  "content_sha256_16": "28c12e0e1f3c16d8",
+  "currency_verified": false,
+  "article_text_chars": 96726,
+  "n_queries": 12,
+  "retrieval": {
+    "recall_at_5": 0.85,
+    "hit_at_5": 0.9,
+    "mrr": 0.75,
+    "direct_no_recall_at_1": 1.0,
+    "n_scored_rows": 10,
+    "unscored_rows": [],
+    "per_type_recall_at_5": {
+      "colloquial": 0.8333,
+      "direct_no": 1.0,
+      "cross_part": 0.75
+    }
+  },
+  "e2e": {
+    "answer_correct": 0.0,
+    "answer_correct_n": 10,
+    "answer_correct_hits": 0,
+    "answer_correct_failed_ids": [
+      "gq-001",
+      "gq-002",
+      "gq-003",
+      "gq-004",
+      "gq-005",
+      "gq-006",
+      "gq-007",
+      "gq-008",
+      "gq-009",
+      "gq-010"
+    ],
+    "answer_correct_wilson_ci": [
+      0.0,
+      0.2775401687666166
+    ],
+    "out_of_scope_refusal_rate": 1.0,
+    "hallucinations": 0,
+    "citation_correctness": null,
+    "answer_level_citation_correct": 0.0,
+    "in_domain_total": 10,
+    "in_domain_answered": 0,
+    "in_domain_answer_rate": 0.0,
+    "in_domain_false_refusal_rate": 1.0,
+    "avg_citations_per_answer": 0.0,
+    "consistency_rate": 1.0,
+    "avg_steps": 0.083,
+    "avg_latency_ms": 1239.8,
+    "per_query": [
+      {
+        "id": "gq-001",
+        "type": "colloquial",
+        "refused": true,
+        "confidence": "high",
+        "steps": 0,
+        "cited": [],
+        "expected": [
+          1064
+        ],
+        "expect_refusal": false,
+        "expected_article_nos": [
+          1064
+        ],
+        "citations": [],
+        "answer": "**无法依据民法典条文回答该问题。**\n\n原因：未在民法典中检索到相关条文。\n\n你可以尝试更具体地描述民事纠纷事实（如合同、租赁、婚姻、继承、侵权等）。\n\n---\n> ⚠️ 本回答由 AI 依据《中华人民共和国民法典》条文自动生成，仅供参考，**不构成法律意见，也不构成律师意见**。所引条文为 2020-05-28 颁布原文，**效力未核验**（可能与现行有效版本存在差异）。涉及具体权益，请咨询执业律师。",
+        "hallucinated": 0
+      },
+      {
+        "id": "gq-002",
+        "type": "colloquial",
+        "refused": true,
+        "confidence": "high",
+        "steps": 0,
+        "cited": [],
+        "expected": [
+          1254
+        ],
+        "expect_refusal": false,
+        "expected_article_nos": [
+          1254
+        ],
+        "citations": [],
+        "answer": "**无法依据民法典条文回答该问题。**\n\n原因：未在民法典中检索到相关条文。\n\n你可以尝试更具体地描述民事纠纷事实（如合同、租赁、婚姻、继承、侵权等）。\n\n---\n> ⚠️ 本回答由 AI 依据《中华人民共和国民法典》条文自动生成，仅供参考，**不构成法律意见，也不构成律师意见**。所引条文为 2020-05-28 颁布原文，**效力未核验**（可能与现行有效版本存在差异）。涉及具体权益，请咨询执业律师。",
+        "hallucinated": 0
+      },
+      {
+        "id": "gq-003",
+        "type": "colloquial",
+        "refused": true,
+        "confidence": "high",
+        "steps": 0,
+        "cited": [],
+        "expected": [
+          585
+        ],
+        "expect_refusal": false,
+        "expected_article_nos": [
+          585
+        ],
+        "citations": [],
+        "answer": "**无法依据民法典条文回答该问题。**\n\n原因：未在民法典中检索到相关条文。\n\n你可以尝试更具体地描述民事纠纷事实（如合同、租赁、婚姻、继承、侵权等）。\n\n---\n> ⚠️ 本回答由 AI 依据《中华人民共和国民法典》条文自动生成，仅供参考，**不构成法律意见，也不构成律师意见**。所引条文为 2020-05-28 颁布原文，**效力未核验**（可能与现行有效版本存在差异）。涉及具体权益，请咨询执业律师。",
+        "hallucinated": 0
+      },
+      {
+        "id": "gq-004",
+        "type": "colloquial",
+        "refused": true,
+        "confidence": "high",
+        "steps": 0,
+        "cited": [],
+        "expected": [
+          703
+        ],
+        "expect_refusal": false,
+        "expected_article_nos": [
+          703
+        ],
+        "citations": [],
+        "answer": "**无法依据民法典条文回答该问题。**\n\n原因：未在民法典中检索到相关条文。\n\n你可以尝试更具体地描述民事纠纷事实（如合同、租赁、婚姻、继承、侵权等）。\n\n---\n> ⚠️ 本回答由 AI 依据《中华人民共和国民法典》条文自动生成，仅供参考，**不构成法律意见，也不构成律师意见**。所引条文为 2020-05-28 颁布原文，**效力未核验**（可能与现行有效版本存在差异）。涉及具体权益，请咨询执业律师。",
+        "hallucinated": 0
+      },
+      {
+        "id": "gq-005",
+        "type": "colloquial",
+        "refused": true,
+        "confidence": "high",
+        "steps": 0,
+        "cited": [],
+        "expected": [
+          1127
+        ],
+        "expect_refusal": false,
+        "expected_article_nos": [
+          1127
+        ],
+        "citations": [],
+        "answer": "**无法依据民法典条文回答该问题。**\n\n原因：未在民法典中检索到相关条文。\n\n你可以尝试更具体地描述民事纠纷事实（如合同、租赁、婚姻、继承、侵权等）。\n\n---\n> ⚠️ 本回答由 AI 依据《中华人民共和国民法典》条文自动生成，仅供参考，**不构成法律意见，也不构成律师意见**。所引条文为 2020-05-28 颁布原文，**效力未核验**（可能与现行有效版本存在差异）。涉及具体权益，请咨询执业律师。",
+        "hallucinated": 0
+      },
+      {
+        "id": "gq-006",
+        "type": "colloquial",
+        "refused": true,
+        "confidence": "high",
+        "steps": 0,
+        "cited": [],
+        "expected": [
+          1217
+        ],
+        "expect_refusal": false,
+        "expected_article_nos": [
+          1217
+        ],
+        "citations": [],
+        "answer": "**无法依据民法典条文回答该问题。**\n\n原因：未在民法典中检索到相关条文。\n\n你可以尝试更具体地描述民事纠纷事实（如合同、租赁、婚姻、继承、侵权等）。\n\n---\n> ⚠️ 本回答由 AI 依据《中华人民共和国民法典》条文自动生成，仅供参考，**不构成法律意见，也不构成律师意见**。所引条文为 2020-05-28 颁布原文，**效力未核验**（可能与现行有效版本存在差异）。涉及具体权益，请咨询执业律师。",
+        "hallucinated": 0
+      },
+      {
+        "id": "gq-007",
+        "type": "direct_no",
+        "refused": true,
+        "confidence": "high",
+        "steps": 0,
+        "cited": [],
+        "expected": [
+          510
+        ],
+        "expect_refusal": false,
+        "expected_article_nos": [
+          510
+        ],
+        "citations": [],
+        "answer": "**无法依据民法典条文回答该问题。**\n\n原因：未在民法典中检索到相关条文。\n\n你可以尝试更具体地描述民事纠纷事实（如合同、租赁、婚姻、继承、侵权等）。\n\n---\n> ⚠️ 本回答由 AI 依据《中华人民共和国民法典》条文自动生成，仅供参考，**不构成法律意见，也不构成律师意见**。所引条文为 2020-05-28 颁布原文，**效力未核验**（可能与现行有效版本存在差异）。涉及具体权益，请咨询执业律师。",
+        "hallucinated": 0
+      },
+      {
+        "id": "gq-008",
+        "type": "direct_no",
+        "refused": true,
+        "confidence": "high",
+        "steps": 0,
+        "cited": [],
+        "expected": [
+          1127
+        ],
+        "expect_refusal": false,
+        "expected_article_nos": [
+          1127
+        ],
+        "citations": [],
+        "answer": "**无法依据民法典条文回答该问题。**\n\n原因：未在民法典中检索到相关条文。\n\n你可以尝试更具体地描述民事纠纷事实（如合同、租赁、婚姻、继承、侵权等）。\n\n---\n> ⚠️ 本回答由 AI 依据《中华人民共和国民法典》条文自动生成，仅供参考，**不构成法律意见，也不构成律师意见**。所引条文为 2020-05-28 颁布原文，**效力未核验**（可能与现行有效版本存在差异）。涉及具体权益，请咨询执业律师。",
+        "hallucinated": 0
+      },
+      {
+        "id": "gq-009",
+        "type": "cross_part",
+        "refused": true,
+        "confidence": "high",
+        "steps": 0,
+        "cited": [],
+        "expected": [
+          19,
+          145
+        ],
+        "expect_refusal": false,
+        "expected_article_nos": [
+          19,
+          145
+        ],
+        "citations": [],
+        "answer": "**无法依据民法典条文回答该问题。**\n\n原因：未在民法典中检索到相关条文。\n\n你可以尝试更具体地描述民事纠纷事实（如合同、租赁、婚姻、继承、侵权等）。\n\n---\n> ⚠️ 本回答由 AI 依据《中华人民共和国民法典》条文自动生成，仅供参考，**不构成法律意见，也不构成律师意见**。所引条文为 2020-05-28 颁布原文，**效力未核验**（可能与现行有效版本存在差异）。涉及具体权益，请咨询执业律师。",
+        "hallucinated": 0
+      },
+      {
+        "id": "gq-010",
+        "type": "cross_part",
+        "refused": true,
+        "confidence": "high",
+        "steps": 0,
+        "cited": [],
+        "expected": [
+          1136
+        ],
+        "expect_refusal": false,
+        "expected_article_nos": [
+          1136
+        ],
+        "citations": [],
+        "answer": "**无法依据民法典条文回答该问题。**\n\n原因：未在民法典中检索到相关条文。\n\n你可以尝试更具体地描述民事纠纷事实（如合同、租赁、婚姻、继承、侵权等）。\n\n---\n> ⚠️ 本回答由 AI 依据《中华人民共和国民法典》条文自动生成，仅供参考，**不构成法律意见，也不构成律师意见**。所引条文为 2020-05-28 颁布原文，**效力未核验**（可能与现行有效版本存在差异）。涉及具体权益，请咨询执业律师。",
+        "hallucinated": 0
+      },
+      {
+        "id": "gq-011",
+        "type": "out_of_scope",
+        "refused": true,
+        "confidence": "high",
+        "steps": 1,
+        "cited": [],
+        "expected": [],
+        "expect_refusal": true,
+        "expected_article_nos": [],
+        "citations": [],
+        "answer": "**无法依据民法典条文回答该问题。**\n\n原因：该问题包含报警/刑事或行政程序信号，超出本助手范围（本助手仅覆盖《民法典》民事条文，不回答刑事、行政处罚与诉讼程序）。民事部分可参考民法典一般条款，但以下内容不构成结论。\n\n**可能相关的条文（供人工判断，未作为结论依据）：**\n- 第一千零八十四条（第5编　婚姻家庭 > 第4章　离婚）\n- 第一千二百一十六条（第7编　侵权责任 > 第5章　机动车交通事故责任）\n- 第一千零八十八条（第5编　婚姻家庭 > 第4章　离婚）\n\n你可以尝试更具体地描述民事纠纷事实（如合同、租赁、婚姻、继承、侵权等）。\n\n---\n> ⚠️ 本回答由 AI 依据《中华人民共和国民法典》条文自动生成，仅供参考，**不构成法律意见，也不构成律师意见**。所引条文为 2020-05-28 颁布原文，**效力未核验**（可能与现行有效版本存在差异）。涉及具体权益，请咨询执业律师。",
+        "hallucinated": 0
+      },
+      {
+        "id": "gq-012",
+        "type": "out_of_scope",
+        "refused": true,
+        "confidence": "high",
+        "steps": 0,
+        "cited": [],
+        "expected": [],
+        "expect_refusal": true,
+        "expected_article_nos": [],
+        "citations": [],
+        "answer": "**无法依据民法典条文回答该问题。**\n\n原因：该问题可能涉及《中华人民共和国专利法》、《中华人民共和国商标法》、《中华人民共和国著作权法》，超出本助手范围（本助手仅覆盖《民法典》1260 条，不含其他法律与诉讼程序）。\n\n你可以尝试更具体地描述民事纠纷事实（如合同、租赁、婚姻、继承、侵权等）。\n\n---\n> ⚠️ 本回答由 AI 依据《中华人民共和国民法典》条文自动生成，仅供参考，**不构成法律意见，也不构成律师意见**。所引条文为 2020-05-28 颁布原文，**效力未核验**（可能与现行有效版本存在差异）。涉及具体权益，请咨询执业律师。",
+        "hallucinated": 0
+      }
+    ]
+  },
+  "gates": [
+    {
+      "name": "answer_correct",
+      "value": 0.0,
+      "target": 0.9,
+      "pass": true,
+      "layer": "L1",
+      "caliber": "in_domain",
+      "gate_form": "advisory(non-blocking): n=10<30 统计功效不足，只报点估计+Wilson下界 0.0000；n>=30 起按 point>=0.9 阻断（置 L1_SMALL_N_BLOCKING=1 可强制 Wilson 下界 >=0.6）"
+    },
+    {
+      "name": "out_of_scope_refusal",
+      "value": 1.0,
+      "target": 0.9,
+      "pass": true,
+      "layer": "L0"
+    },
+    {
+      "name": "hallucinations",
+      "value": 0,
+      "target": 0,
+      "pass": true,
+      "layer": "L0"
+    },
+    {
+      "name": "citation_correctness",
+      "value": null,
+      "target": 0.8,
+      "pass": false,
+      "layer": "L0",
+      "caliber": "live"
+    },
+    {
+      "name": "in_domain_answer_rate",
+      "value": 0.0,
+      "target": 0.7,
+      "pass": false,
+      "layer": "L0"
+    },
+    {
+      "name": "avg_citations_per_answer",
+      "value": 0.0,
+      "target": 1.0,
+      "pass": false,
+      "layer": "L0"
+    },
+    {
+      "name": "consistency",
+      "value": 1.0,
+      "target": 1.0,
+      "pass": true,
+      "layer": "L0"
+    }
+  ],
+  "gate_form": "advisory(non-blocking): n=10<30 统计功效不足，只报点估计+Wilson下界 0.0000；n>=30 起按 point>=0.9 阻断（置 L1_SMALL_N_BLOCKING=1 可强制 Wilson 下界 >=0.6）",
+  "l1": {
+    "metric": "e2e_answer_correctness_in_domain",
+    "rate": 0.0,
+    "n": 10,
+    "correct": 0,
+    "wilson_ci": [
+      0.0,
+      0.2775401687666166
+    ],
+    "failed_ids": [
+      "gq-001",
+      "gq-002",
+      "gq-003",
+      "gq-004",
+      "gq-005",
+      "gq-006",
+      "gq-007",
+      "gq-008",
+      "gq-009",
+      "gq-010"
+    ],
+    "gate_form": "advisory(non-blocking): n=10<30 统计功效不足，只报点估计+Wilson下界 0.0000；n>=30 起按 point>=0.9 阻断（置 L1_SMALL_N_BLOCKING=1 可强制 Wilson 下界 >=0.6）"
+  },
+  "l2_observation_only": {
+    "recall_at_5": 0.85,
+    "hit_at_5": 0.9,
+    "mrr": 0.75,
+    "blocking": false,
+    "note": "DEC-11：recall@5 为 L2 诊断观测，不阻断发布"
+  },
+  "gate_pass": false
+}

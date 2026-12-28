@@ -722,15 +722,13 @@ def run_turn(
     confidence = "low" if weak else "high"
 
     # ADR-10 低置信作答：弱证据不硬拒答，输出 top-3 可能相关条文 + 明确提示。
+    # F-03：低置信标记由 UI 状态条统一表达（单条一次），正文不再叠加「低置信度」前缀。
     if weak and evidence:
         top3 = _top_evidence_citations(evidence, 3)
         if not citations or _is_refusal_text(answer_md):
             answer_md = _low_confidence_answer(evidence)
             citations = top3
         else:
-            answer_md = (
-                "⚠️ **低置信度**：未找到直接对应的条文，以下可能相关，请核对。\n\n" + answer_md
-            )
             seen = {c["article_no"] for c in top3}
             citations = top3 + [c for c in citations if c["article_no"] not in seen]
         citations = citations[:5]
@@ -833,11 +831,10 @@ def _top_evidence_citations(evidence: dict, n: int = 3) -> list[dict]:
 
 
 def _low_confidence_answer(evidence: dict) -> str:
+    """低置信作答模板（F-03：不再重复「低置信度」，状态由 UI 状态条统一给出）。"""
     items = sorted(evidence.values(), key=lambda e: e.get("score", 0.0), reverse=True)[:3]
     lines = [
-        "⚠️ **低置信度**：未找到直接对应的条文，以下可能相关，请核对。",
-        "",
-        "**可能相关的条文（供参考，未作为结论依据）：**",
+        "**以下条文可能相关（供参考，未作为结论依据）：**",
     ]
     for e in items:
         lines.append(

@@ -1,96 +1,580 @@
-/* 移动端可读性：长条文换行、引用卡片不横向溢出 */
-#root, body { max-width: 100%; overflow-x: hidden; }
-.cl-message, .cl-message-content, .step, .cl-step { word-break: break-word; overflow-wrap: anywhere; }
-pre, code { white-space: pre-wrap; word-break: break-word; }
-@media (max-width: 420px) {
-  .cl-message { font-size: 15px; }
+/* public/stylesheet.css — 语义令牌 + 组件样式（UI_SPEC_UX_FIX.md §1 / §2）
+ *
+ * 加载顺序：本文件由 `[UI].custom_css` 注入，位于 Chainlit 编译产物（`index-*.css`）之后，
+ * 因此同特异度下本文件胜出。已实测的边界（UI_SPEC 附录 [待核验]#1 结论）：
+ *   - Chainlit 2.12 的浅色令牌定义在 `:root`，深色令牌定义在 `.dark`（**不存在** `.light` 块）；
+ *     主题切换只改 `<html class="dark|light">`。
+ *   - 所以：浅色令牌写 `:root`（同特异度、后加载 → 胜出）；深色令牌写 `html.dark`
+ *     （0,1,1 ＞ `.dark` 的 0,1,0）。
+ *   - `--radius: .75rem` 在 2.12 **是存在的**（规范 §0.3 记的「未定义」不成立），仍然覆盖为 12px。
+ *
+ * 约束：只对已实测 DOM（`.probe_qa/ui_audit/EVIDENCE.md` ②）或 custom.js 打标的
+ * `data-*` 属性写规则；不使用 Tailwind 布局类猜测新结构。每条选择器都必须至少在
+ * `scripts/qa_ui_css_guard.py` 的某个取样态中命中 ≥ 1 个元素（`@supports not` 兜底块除外）。
+ */
+
+/* ==========================================================================
+   1. 语义令牌（HSL 三元组，Chainlit 约定「H S% L%」不带 hsl() 包裹）
+   气质：墨蓝 + 中性灰（法律 / 严谨），去掉默认玫红 340 92% 52%
+   ========================================================================== */
+:root {
+  /* —— 项目自有语义色 + 尺度令牌（Chainlit 不定义这些名字，`:root` 即可） —— */
+  --ux-success: 152 60% 32%;
+  --ux-warning: 32 90% 36%;
+  --ux-danger: 0 68% 46%;
+  --ux-info: 218 70% 40%;
+  --ux-success-bg: 150 45% 94%;
+  --ux-warning-bg: 36 80% 94%;
+  --ux-danger-bg: 0 60% 95%;
+  --ux-info-bg: 218 60% 95%;
+  --ux-focus: 222 47% 45%;
+
+  /* —— 尺度令牌（4px 基） —— */
+  --ux-space-1: 4px;
+  --ux-space-2: 8px;
+  --ux-space-3: 12px;
+  --ux-space-4: 16px;
+  --ux-space-5: 24px;
+  --ux-space-6: 32px;
+  --ux-radius-sm: 8px;
+  --ux-radius-md: 12px;
+  --ux-radius-pill: 999px;
+  /* 字体族令牌：`font:` 简写**必须**带 font-family，否则整条声明在计算期失效
+     （实测 `CSS.supports('font','400 13px/20px') === false`——缺族名的简写被浏览器丢弃，
+     字号/行高回落到 prose 的 16/24。族名与 Chainlit 实际渲染值一致，不改变观感）。 */
+  --ux-font-stack: Inter, ui-sans-serif, system-ui, sans-serif;
+  --ux-font-hero: 600 24px/32px var(--ux-font-stack);
+  --ux-font-chip: 600 14px/20px var(--ux-font-stack);
+  --ux-font-small: 400 14px/22px var(--ux-font-stack);
+  --ux-font-caption: 400 13px/20px var(--ux-font-stack);
+  --ux-shadow-open: 0 4px 16px hsl(220 20% 20% / 0.12);
+  --ux-ease: 150ms ease;
 }
 
-/* ============================================================
-   法条小卡片：回答底部横向堆叠（可展开看全文，hover 抬升）
-   真实 DOM（chainlit 2.12 前端构建产物已核实）：
-     .inline-text                       ← cl.Text(display="inline") 的正文
-     外层 AccordionItem = div.border-b
-     AccordionTrigger  = div.flex > button（name 在这里）
-     分组容器          = div.flex.flex-col.gap-2（pKn）
-     消息级容器        = div.flex.flex-col.gap-4(.items-end)
-   注：浏览器内视觉渲染未验证，故保留无 :has 的兜底样式。
-   ============================================================ */
+/* Chainlit 令牌（浅色）：必须压过编译产物里的 `:root`（同特异度但**后加载**）。
+   `html:not(.dark)` = 0,1,1 > `:root` 的 0,1,0（实测：否则浅色主题仍是默认玫红 340 92% 52%）。 */
+html:not(.dark) {
+  --background: 220 20% 98%;
+  --foreground: 222 25% 14%;
+  --text: 222 25% 14%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 25% 14%;
+  --border: 220 12% 84%;
+  --input: 220 12% 84%;
+  --muted: 220 14% 94%;
+  --muted-foreground: 220 10% 40%;
+  --primary: 222 47% 32%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 220 16% 92%;
+  --accent-foreground: 222 25% 20%;
+  --secondary: 220 16% 92%;
+  --secondary-foreground: 222 25% 20%;
+  --destructive: 0 68% 46%;
+  --destructive-foreground: 0 0% 100%;
+  --ring: 222 47% 45%;
+  --radius: 12px;
+}
 
-/* 0) 兜底：容器选择器失效时，每张卡自身也是浅底卡片 */
-.inline-text {
-  font-size: 0.85rem;
-  line-height: 1.7;
-  max-height: 240px;
-  overflow-y: auto;
+html.dark {
+  --radius: 12px;
+  --background: 222 20% 9%;
+  --foreground: 220 15% 92%;
+  --text: 220 15% 92%;
+  --card: 222 16% 14%;
+  --card-foreground: 220 15% 92%;
+  --border: 220 10% 24%;
+  --input: 220 10% 24%;
+  --muted: 220 12% 17%;
+  --muted-foreground: 220 8% 64%;
+  --primary: 217 80% 68%;
+  --primary-foreground: 222 30% 10%;
+  --accent: 220 10% 18%;
+  --accent-foreground: 220 15% 92%;
+  --secondary: 220 12% 20%;
+  --secondary-foreground: 220 15% 90%;
+  --destructive: 0 72% 64%;
+  --destructive-foreground: 222 30% 10%;
+  --ring: 217 80% 68%;
+
+  --ux-success: 152 55% 62%;
+  --ux-warning: 38 90% 62%;
+  --ux-danger: 0 72% 64%;
+  --ux-info: 218 70% 66%;
+  --ux-success-bg: 150 30% 14%;
+  --ux-warning-bg: 36 35% 14%;
+  --ux-danger-bg: 0 35% 15%;
+  --ux-info-bg: 218 40% 14%;
+  --ux-focus: 217 80% 68%;
+  --ux-shadow-open: 0 4px 16px hsl(0 0% 0% / 0.45);
+}
+
+/* ==========================================================================
+   2. 外壳与首屏（F-07 样式 / F-09 头像 / F-10 页脚）
+   ========================================================================== */
+
+/* 移动端可读性（第一批已生效规则，保留）：长条文换行、不横向溢出 */
+#root {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+}
+
+code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 头像（F-09 / [待核验#2] 已实测）：`[UI].default_avatar_file_url` 生效后
+   `.ai-message` 里渲染的是 <img>（`public/avatar.svg`），Chainlit 不再插入
+   `div.animate-pulse.bg-muted` 占位 → `.animate-pulse` 元素数 = 0、animation-name 无对象。
+   因此这里**不再**写静态化 CSS（写规则却命中 0 = 选择器护栏不允许的死规则）。 */
+
+/* 首屏标题 / 一行说明 / 演示模式细横幅（custom.js 注入，欢迎屏唯一板位） */
+#ux-welcome-head {
+  font: var(--ux-font-hero);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  border-bottom: 0;
+  margin: 0;
+  padding: 0;
+}
+
+#ux-welcome-line {
+  font: var(--ux-font-small);
+  color: hsl(var(--muted-foreground));
+  margin: 0;
+}
+
+#ux-mock-banner {
+  font: var(--ux-font-caption);
+  color: hsl(var(--ux-info));
+  background: hsl(var(--ux-info-bg));
+  border-left: 3px solid hsl(var(--ux-info));
+  border-radius: var(--ux-radius-sm);
+  padding: var(--ux-space-2) var(--ux-space-3);
+  max-width: 100%;
+}
+
+/* Starter 按钮：底 card / 边框 border / 文字 text-chip / 焦点环 ux-focus */
+#starters button {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--ux-radius-pill);
+  font: var(--ux-font-chip);
+  font-weight: 500;
+  padding: var(--ux-space-2) var(--ux-space-4);
+  transition: background-color var(--ux-ease), border-color var(--ux-ease);
+}
+
+#starters button:hover {
+  background: hsl(var(--secondary));
+  border-color: hsl(var(--secondary-foreground));
+}
+
+#starters button:active {
+  transform: scale(0.98);
+}
+
+#starters button:focus-visible {
+  outline: 2px solid hsl(var(--ux-focus));
+  outline-offset: 2px;
+}
+
+/* 输入框占位符对比度（A-03 文案由 translations 提供，这里只管可读性） */
+#chat-input::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+
+/* 焦点环统一（顶部图标按钮 / 发送按钮） */
+#header button:focus-visible,
+#message-composer button:focus-visible {
+  outline: 2px solid hsl(var(--ux-focus));
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   3. 状态条（UI_SPEC §2.4 / F-03）：唯一 blockquote，默认按「生成失败」取危险色
+   ========================================================================== */
+html blockquote[data-status] {
+  border-left: 3px solid hsl(var(--ux-danger));
+  background: hsl(var(--ux-danger-bg));
+  color: hsl(var(--foreground));
+  border-radius: var(--ux-radius-sm);
+  font: var(--ux-font-small);
+  margin: var(--ux-space-3) 0 var(--ux-space-4);
+  padding: var(--ux-space-2) var(--ux-space-3);
+}
+
+/* 2.12 把 blockquote 内容包在 div.leading-7 里（不是 <p>，实测） */
+html blockquote[data-status] div {
+  margin: 0;
+}
+
+html blockquote[data-status="mock"] {
+  border-left-color: hsl(var(--ux-info));
+  background: hsl(var(--ux-info-bg));
+  color: hsl(var(--ux-info));
+}
+
+html blockquote[data-status="low"] {
+  border-left-color: hsl(var(--ux-warning));
+  background: hsl(var(--ux-warning-bg));
+  color: hsl(var(--ux-warning));
+}
+
+/* ==========================================================================
+   4. 三档可信度（UI_SPEC §2.5 / F-05）：圆点 + 文字，不出现分数
+   ========================================================================== */
+html [data-tier] {
+  display: inline-block;
+  font: var(--ux-font-small);
+  color: hsl(var(--foreground));
+  border-radius: 4px;
+  padding: var(--ux-space-1) var(--ux-space-2);
+  background: hsl(var(--muted));
+}
+
+html [data-tier] .ux-dot {
+  font-weight: 700;
+}
+
+html [data-tier="high"] .ux-dot {
+  color: hsl(var(--ux-success));
+}
+
+html [data-tier="weak"] {
+  background: hsl(var(--ux-warning-bg));
+}
+
+html [data-tier="weak"] .ux-dot {
+  color: hsl(var(--ux-warning));
+}
+
+html [data-tier="no_hit"] {
+  background: hsl(var(--ux-danger-bg));
+}
+
+html [data-tier="no_hit"] .ux-dot {
+  color: hsl(var(--ux-danger));
+}
+
+/* ==========================================================================
+   5. 引用卡 / 降权卡 / 诊断卡（UI_SPEC §2.3 / §2.7 / §2.9）
+   实测 DOM：div.bg-card ＞ div.p-6.pt-0 ＞ div.prose.inline-text
+   ========================================================================== */
+
+/* 5.1 单卡外壳：默认收起（标题 chip 形态） */
+html [data-cite] {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--ux-radius-md);
+  padding: var(--ux-space-2) var(--ux-space-3);
+  /* 收起卡横排：flex-basis 240px 让 3 张卡按 2+1 换行（A-19），单卡时 grow 吃满整行 */
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: 100%;
+  /* 定位上下文：收起/展开箭头用绝对定位，避免 float 在长文里漂到行中间 */
+  position: relative;
+  padding-right: calc(var(--ux-space-3) + 12px);
+  cursor: pointer;
+  transition: background-color var(--ux-ease), border-color var(--ux-ease),
+    box-shadow var(--ux-ease);
+}
+
+/* 5.2 标题：text-chip（24px → 14px），收起态单行 */
+html [data-cite] .text-2xl {
+  min-width: 0;
+  font: var(--ux-font-chip);
+  font-size: 14px;
+  color: hsl(var(--primary));
+  padding: 0;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 5.3 正文默认折叠（JS 打标成功时）；无 JS 时保持可读 → 见 §8 兜底
+   实测 DOM：卡片正文容器 div.p-6.pt-0 ＞ div.prose.inline-text，两者一起收起才不露白 */
+html [data-cite] .inline-text {
+  display: none;
+}
+
+html [data-cite] div.p-6.pt-0 {
+  display: none;
+}
+
+/* 5.4 收起态右侧箭头 */
+html [data-cite]::after {
+  content: "▸";
+  position: absolute;
+  top: var(--ux-space-2);
+  right: var(--ux-space-2);
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* 5.5 hover / focus-visible / active（仅 source 卡有 hover 反馈） */
+html [data-cite]:hover {
+  background: hsl(var(--secondary));
+  border-color: hsl(var(--secondary-foreground));
+}
+
+html [data-cite]:focus-visible {
+  outline: 2px solid hsl(var(--ux-focus));
+  outline-offset: 2px;
+  border-color: hsl(var(--ux-focus));
+}
+
+html [data-cite]:active {
+  transform: scale(0.995);
+}
+
+/* 5.6 展开态（aria-expanded=true 且 data-open） */
+html [data-open] {
+  flex-basis: 100%;
+  max-width: 100%;
+  border-color: hsl(var(--ux-focus));
+  box-shadow: var(--ux-shadow-open);
+}
+
+html [data-open] div.p-6.pt-0 {
+  display: block;
+}
+
+html [data-open] .inline-text {
+  display: block;
+  font: var(--ux-font-small);
+  max-height: none;
+  overflow: visible;
+  margin-top: var(--ux-space-2);
+  white-space: pre-wrap;
   word-break: break-word;
   overflow-wrap: anywhere;
 }
 
-/* 1) 卡片组：横向 flex-wrap（Accordion 根用 display:contents 让卡片成为直接子项） */
-div.flex.flex-col.gap-2:has(.inline-text),
-div.flex.flex-col.gap-2:has(> div > .inline-text) {
+html [data-open]::after {
+  content: "▾";
+}
+
+/* 5.6b 展开卡正文首行 = 出处行（UI_SPEC §2.3）：text-caption 13/20、`--muted-foreground`、常规字重。
+   Chainlit 把卡片里每个 markdown 块渲染成 `div.leading-7`（`.prose.lg:prose-xl` 继承出 16px/28px），
+   所以规则必须落到子元素层级并用 `html` 前缀压过 prose-* 与 Tailwind 的 `leading-7`。 */
+html [data-cite] .inline-text > div:first-child {
+  font: var(--ux-font-caption);
+  font-weight: 400;
+  color: hsl(var(--muted-foreground));
+  margin: 0 0 var(--ux-space-1);
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* 5.6c 条文正文（第 2 段起）：text-small 14/22、正文字色（同样压过 prose 放大）。
+   诊断卡（[data-cite=debug]）沿用 §2.9 的次级色，不在此规则内。 */
+html [data-open]:not([data-cite="debug"]) .inline-text > div:not(:first-child) {
+  font: var(--ux-font-small);
+  color: hsl(var(--foreground));
+}
+
+/* 5.7 降权卡「可能相关」（F-12）：次级色 + 左侧警告竖条 */
+html [data-cite="related"] {
+  background: hsl(var(--secondary));
+  border-color: transparent;
+  border-left: 3px solid hsl(var(--ux-warning));
+}
+
+html [data-cite="related"] .text-2xl {
+  color: hsl(var(--secondary-foreground));
+}
+
+html [data-cite="related"]:hover {
+  border-color: hsl(var(--border));
+}
+
+html [data-open][data-cite="related"] {
+  background: hsl(var(--card));
+  border-color: hsl(var(--border));
+}
+
+/* 5.8 诊断卡（UI_SPEC §2.9 / F-04）：默认不可见，debug 态可见 */
+html [data-cite="debug"] {
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+}
+
+html [data-cite="debug"] .text-2xl {
+  color: hsl(var(--muted-foreground));
+}
+
+html [data-cite="debug"] .inline-text {
+  color: hsl(var(--muted-foreground));
+  font: var(--ux-font-caption);
+}
+
+html[data-debug="1"] [data-cite="debug"] {
+  display: block;
+}
+
+/* 防御：诊断内容只在 debug 态出现（正常会话里后端根本不发送） */
+html:not([data-debug="1"]) [data-cite="debug"] {
+  display: none;
+}
+
+/* Step 行（工具轨迹）不做 CSS 门控：2.12 里每条消息都包在 div.step 内（实测 EVIDENCE ②e），
+   隐藏 .step 会连正文一起藏掉；第一批已用后端门控（仅 debug 会话创建 cl.Step），不重复做。 */
+
+/* 5.9 复制按钮（.ux-copy，仅 source 卡、仅展开后） */
+html .ux-copy {
+  /* 块级 + 宽度自适应：保证它落在正文之后，而不是挤进条文行内 */
+  display: flex;
+  width: fit-content;
+  margin-top: var(--ux-space-2);
+  font: var(--ux-font-caption);
+  color: hsl(var(--muted-foreground));
+  background: transparent;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--ux-radius-sm);
+  padding: 2px var(--ux-space-2);
+  cursor: pointer;
+}
+
+html .ux-copy:hover {
+  background: hsl(var(--secondary));
+  color: hsl(var(--foreground));
+}
+
+html .ux-copy:focus-visible {
+  outline: 2px solid hsl(var(--ux-focus));
+  outline-offset: 2px;
+}
+
+html .ux-copy[data-done="1"] {
+  color: hsl(var(--ux-success));
+  border-color: hsl(var(--ux-success));
+}
+
+/* 5.10 卡片组：多卡横排（≤640px 单列，见 §7）
+   组容器由 custom.js 打 `data-ux-group`：2.12 的 `.message-content` 同样是 `flex flex-col gap-2`，
+   若用 :has() 选会把正文列也改成 row（实测：正文列被压到 366px）*/
+html [data-ux-group] {
   flex-direction: row;
   flex-wrap: wrap;
-  align-items: stretch;
-  gap: 0.5rem;
+  align-items: flex-start;
+  gap: var(--ux-space-2);
   width: 100%;
 }
-div.flex.flex-col.gap-2:has(.inline-text) > div {
-  display: contents;
+
+/* ==========================================================================
+   6. 反馈与追问 Action（UI_SPEC §2.8 / F-14）
+   实测 DOM 行：div.-ml-1.5.flex.items-center.flex-wrap（custom.js 打 data-ux-actions）
+   ========================================================================== */
+html [data-ux-actions] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ux-space-2);
 }
 
-/* 2) 单卡：圆角 + 边框 + 浅底 + 单卡 max-width */
-div.border-b:has(.inline-text),
-div.border-b:has(> div > div > button) {
-  flex: 1 1 240px;
-  max-width: 340px;
-  min-width: 0;
+html [data-ux-actions] button {
+  height: 32px;
+  font: var(--ux-font-chip);
+  font-size: 14px;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+  background: transparent;
   border: 1px solid hsl(var(--border));
-  border-radius: 0.75rem;
-  background: hsl(var(--card));
+  border-radius: var(--ux-radius-sm);
+  padding: var(--ux-space-1) var(--ux-space-3);
+  max-width: 100%;
   overflow: hidden;
-  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* 3) hover / 键盘聚焦：抬升 + 描边高亮（可点击展开详情） */
-div.border-b:has(.inline-text):hover,
-div.border-b:has(.inline-text):focus-within {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
-  border-color: hsl(var(--ring));
+html [data-ux-actions] button:hover {
+  background: hsl(var(--secondary));
 }
 
-/* 4) 卡片标题与正文内边距（AccordionTrigger / AccordionContent） */
-div.border-b:has(.inline-text) > div > button {
-  padding: 0.5rem 0.75rem;
-  font-size: 0.82rem;
-  line-height: 1.4;
-  text-align: left;
-}
-div.border-b:has(.inline-text) .inline-text {
-  padding: 0 0.75rem 0.5rem;
+html [data-ux-actions] button:focus-visible {
+  outline: 2px solid hsl(var(--ux-focus));
+  outline-offset: 2px;
 }
 
-/* 5) 不支持 :has 的旧浏览器：退回纵向堆叠，但卡片样式仍生效 */
-@supports not selector(:has(*)) {
-  .inline-text {
-    border: 1px solid hsl(var(--border));
-    border-radius: 0.75rem;
-    background: hsl(var(--card));
-    padding: 0.5rem 0.75rem;
-    max-width: 100%;
-  }
+html [data-ux-action="feedback_up"]:hover {
+  color: hsl(var(--ux-success));
+  border-color: hsl(var(--ux-success));
+  background: hsl(var(--ux-success-bg));
 }
 
-/* 6) 移动端：单列不横向溢出 */
+html [data-ux-action="feedback_down"]:hover {
+  color: hsl(var(--ux-danger));
+  border-color: hsl(var(--ux-danger));
+  background: hsl(var(--ux-danger-bg));
+}
+
+/* 设置入口（⚙️）：仅诊断模式出现（后端门控），这里只做尺寸与焦点一致性 */
+#chat-settings-header-button {
+  border-radius: var(--ux-radius-sm);
+}
+
+#chat-settings-header-button:focus-visible {
+  outline: 2px solid hsl(var(--ux-focus));
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   7. 响应式：≤640px 单列，卡片不横向溢出（A-19 / A-37 / F-16）
+   ========================================================================== */
 @media (max-width: 640px) {
-  div.border-b:has(.inline-text) {
-    flex: 1 1 100%;
+  html [data-ux-group] {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  html [data-cite] {
+    width: 100%;
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+
+  html [data-open] {
+    flex-basis: auto;
+  }
+
+  html [data-ux-actions] button {
     max-width: 100%;
   }
-  .inline-text {
-    max-height: 200px;
-    font-size: 0.82rem;
+
+  .ai-message .prose {
+    font-size: 15px;
+  }
+}
+
+/* ==========================================================================
+   8. 兜底：浏览器不支持 :has() → 不折叠正文（静态卡仍可读）
+   ========================================================================== */
+@supports not selector(:has(*)) {
+  html [data-cite] .inline-text {
+    display: block;
+  }
+}
+
+/* ==========================================================================
+   9. 动效开关：尊重 prefers-reduced-motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html [data-cite],
+  html #starters button {
+    transition: none;
   }
 }

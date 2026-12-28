@@ -100,8 +100,7 @@ def test_evidence_monotonic_in_top_score() -> None:
     assert raws == sorted(raws), raws
     assert raws[0] < raws[-1]
     scores = [
-        estimate(top_score=t, citations=[])["score"]
-        for t in (0.0, 0.03, 0.075, 0.15, 0.30, 1.0)
+        estimate(top_score=t, citations=[])["score"] for t in (0.0, 0.03, 0.075, 0.15, 0.30, 1.0)
     ]
     assert scores == sorted(scores), scores
     assert max(scores) <= 40  # 零引用一律 ≤40
@@ -156,9 +155,7 @@ def test_unverifiable_citations_lower_score() -> None:
 
 def test_missing_lookup_is_not_fabricated() -> None:
     """语料缺失时不得假装「可核验」。"""
-    out = estimate(
-        top_score=0.2, citations=_citations("甲乙"), text_lookup=lambda _no: None
-    )
+    out = estimate(top_score=0.2, citations=_citations("甲乙"), text_lookup=lambda _no: None)
     assert out["components"]["verifiability"] == 0.0
     assert out["components"]["citations_verified"] == 0
 
@@ -199,7 +196,9 @@ def test_deterministic_and_json_shaped() -> None:
 
 def test_band_boundaries() -> None:
     # 通过构造组件值命中 40 / 70 两个边界附近
-    med = estimate(weak=True, direct_hit=True, citations=_citations("x"), text_lookup=_lookup({100: "x"}))
+    med = estimate(
+        weak=True, direct_hit=True, citations=_citations("x"), text_lookup=_lookup({100: "x"})
+    )
     assert med["score"] == 60 and med["band"] == "medium" and med["label"] == "中"
     high = estimate(direct_hit=True, citations=_citations("x"), text_lookup=_lookup({100: "x"}))
     assert high["score"] == 100 and high["band"] == "high"

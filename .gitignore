@@ -38,7 +38,9 @@ jieba.cache
 _build/
 _loinstall/
 .uvcache/
-.chainlit/translations/
+.chainlit/translations/*
+# 例外：项目级中文文案覆盖（页脚/输入框；无任何密钥，需随仓库分发）
+!.chainlit/translations/zh-CN.json
 
 # ---------- 与本项目无关的个人/调研文件 ----------
 JTBD*

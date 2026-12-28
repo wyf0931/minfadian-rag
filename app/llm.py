@@ -211,10 +211,12 @@ def _mock_answer(search_results: list[dict] | None, got_article: dict | None) ->
     label = art.get("article_label", "")
     ctx = art.get("context_header", "")
     snip = (art.get("snippet") or art.get("text", "")).strip()
+    # 注：`（Mock 模式：…）` 这一行是 CLI/评测侧「本回答非生成式」的标记（AC-4.4），
+    # 由 app/present.py 在用户界面层隐去（界面用状态条表达一次，避免重复）；
+    # 「如需完整条文，请查看下方引用卡片」属于界面指引，已按 UI 规范从正文移除。
     return (
         "（Mock 模式：未接入生成模型，以下为检索到的最相关条文，非生成式作答。）\n\n"
-        f"**{label}**（{ctx}）：{snip}\n\n"
-        "如需完整条文，请查看下方引用卡片。"
+        f"**{label}**（{ctx}）：{snip}"
     )
 
 

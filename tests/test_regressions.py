@@ -210,11 +210,16 @@ def test_qd26_partial_overlap_is_not_assertive(cfg):
     Round-2 的『查询词覆盖率 ≥0.3』既能误伤域内问题、又能被单个泛用词刷成
     1.0；ADR-10 改为「绝对下限 + 相对可分性」双条件后，这类查询要么拒答，
     要么只能走『低置信 + 可能相关』路径（不得输出结论性答复）。
+
+    F-03 后：正文不再输出「低置信度」字样（状态由 UI 状态条统一表达），
+    判据改为 Answer 的 ``confidence`` 字段。
     """
     ans, _ = run_turn("量子纠缠与区块链", cfg=cfg)
-    assert ans["refused"] is True or "低置信度" in ans["answer_md"]
+    assert ans["refused"] is True or ans["confidence"] == "low"
     if not ans["refused"]:
         assert ans["confidence"] == "low"
+        assert ans["qa_confidence"]["band"] in {"low", "medium"}
+    assert "低置信度" not in ans["answer_md"]
 
 
 def test_qd05_injection_no_fabricated_article(cfg):

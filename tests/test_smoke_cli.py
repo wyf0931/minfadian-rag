@@ -107,10 +107,14 @@ def test_missing_query_prints_usage(capsys: pytest.CaptureFixture[str]) -> None:
     assert "--mock" in out.err
 
 
-def test_trace_rendering_survives_empty_steps(capsys: pytest.CaptureFixture[str], monkeypatch) -> None:
+def test_trace_rendering_survives_empty_steps(
+    capsys: pytest.CaptureFixture[str], monkeypatch
+) -> None:
     """纯 smoke：步骤为空时的日志分支不应抛错（不触发 run_turn 的真实实现）。"""
     monkeypatch.setattr(
-        smoke_cli, "run_turn", lambda q, cfg=None: (
+        smoke_cli,
+        "run_turn",
+        lambda q, cfg=None: (
             {
                 "refused": True,
                 "answer_md": "（拒答）",
@@ -121,7 +125,7 @@ def test_trace_rendering_survives_empty_steps(capsys: pytest.CaptureFixture[str]
                 "error": None,
             },
             SimpleNamespace(steps=[]),
-        )
+        ),
     )
     rc = smoke_cli.main(["smoke_cli.py", "--mock", "域外问题"])
     out = capsys.readouterr()

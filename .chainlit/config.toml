@@ -57,7 +57,8 @@ reaction_on_message_received = false
 
 # Authorize users to spontaneously upload files with messages
 [features.spontaneous_file_upload]
-    enabled = true
+    # F-08：产品不处理任何附件 → 关闭上传入口（回形针随之消失）
+    enabled = false
     # Define accepted file types using MIME types
     # Examples:
     # 1. For specific file types:
@@ -121,14 +122,16 @@ name = "民法典条文咨询助手"
 
 # Force a specific language for all users (e.g., "en-US", "he-IL", "fr-FR")
 # If not set, the browser's language will be used
-# language = "en-US"
+# 本项目：固定中文（F-10）；页脚/输入框文案由 .chainlit/translations/zh-CN.json 覆盖
+language = "zh-CN"
 
 # layout = "wide"
 
 # default_sidebar_state = "open"  # Options: "open", "closed", "hidden"
 
 # Chat settings display location: "message_composer" (default) or "sidebar" (header)
-# 本项目：设置入口放页面右上角 header 侧（settings icon + 侧边面板）
+# 本项目：设置面板 = **诊断模式专用**（app/ui.py 仅在 debug 会话发送 cl.ChatSettings，
+# 未发送时前端不渲染 ⚙️ 入口；见 HANDBOOK §2.2）
 chat_settings_location = "sidebar"
 
 # Default state of chat settings sidebar when location is "sidebar"
@@ -138,10 +141,12 @@ default_chat_settings_open = false
 confirm_new_chat = true
 
 # Description of the assistant. This is used for HTML tags.
-# description = ""
+description = "基于《民法典》1260 条原文作答 · 不构成法律意见"
 
 # Chain of Thought (CoT) display mode. Can be "hidden", "tool_call" or "full".
-cot = "full"
+# 本项目：诊断层默认关闭；工具 Steps 只在 app/ui.py 里 debug 会话中创建，
+# 这里取 "tool_call" 让它们可见（"hidden" 会把 debug 也一起藏掉，见 HANDBOOK §2.2）。
+cot = "tool_call"
 
 # Specify a CSS file that can be used to customize the user interface.
 # The CSS file can be served from the public directory or via an external link.
@@ -152,7 +157,8 @@ custom_css = "/public/stylesheet.css"
 
 # Specify a JavaScript file that can be used to customize the user interface.
 # The JavaScript file can be served from the public directory.
-# custom_js = "/public/test.js"
+# 本项目：i18n（html lang=zh-CN）+ 图标按钮 aria-label + API Key 输入框密码化
+custom_js = "/public/custom.js"
 
 # The style of alert boxes. Can be "classic" or "modern".
 alert_style = "classic"
@@ -177,7 +183,9 @@ alert_style = "classic"
 logo_file_url = ""
 
 # Load assistant avatar image directly from URL.
-default_avatar_file_url = ""
+# F-09：静态头像（墨蓝底「法」字），替代 Chainlit 默认的 .animate-pulse 灰圆占位
+# （CSS 侧 `.animate-pulse` 静态化为双保险，见 public/stylesheet.css）
+default_avatar_file_url = "/public/avatar.svg"
 
 # Avatar size in pixels (default: 20).
 # avatar_size = 20
